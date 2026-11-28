@@ -27,9 +27,9 @@ resource "aws_lb" "main" {
 # Target groups: frontend (Nginx) y backend (FastAPI)
 # ---------------------------------------------------------------------------
 resource "aws_lb_target_group" "frontend" {
-  name        = "${local.name_prefix}-tg-web"
-  port        = 8080
-  protocol    = "HTTP"
+  name        = "${local.name_prefix}-tg-web-tls"
+  port        = 8443
+  protocol    = "HTTPS"
   vpc_id      = aws_vpc.main.id
   target_type = "instance"
 
@@ -39,7 +39,7 @@ resource "aws_lb_target_group" "frontend" {
     enabled             = true
     path                = local.frontend_health_path
     port                = "traffic-port"
-    protocol            = "HTTP"
+    protocol            = "HTTPS"
     matcher             = "200"
     interval            = 15
     timeout             = 5
@@ -47,13 +47,17 @@ resource "aws_lb_target_group" "frontend" {
     unhealthy_threshold = 3
   }
 
-  tags = { Name = "${local.name_prefix}-tg-web", Tier = "frontend" }
+  tags = { Name = "${local.name_prefix}-tg-web-tls", Tier = "frontend" }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_lb_target_group" "backend" {
-  name        = "${local.name_prefix}-tg-api"
+  name        = "${local.name_prefix}-tg-api-tls"
   port        = 8000
-  protocol    = "HTTP"
+  protocol    = "HTTPS"
   vpc_id      = aws_vpc.main.id
   target_type = "instance"
 
@@ -64,7 +68,7 @@ resource "aws_lb_target_group" "backend" {
     enabled             = true
     path                = local.backend_health_path
     port                = "traffic-port"
-    protocol            = "HTTP"
+    protocol            = "HTTPS"
     matcher             = "200"
     interval            = 15
     timeout             = 5
@@ -72,7 +76,11 @@ resource "aws_lb_target_group" "backend" {
     unhealthy_threshold = 3
   }
 
-  tags = { Name = "${local.name_prefix}-tg-api", Tier = "backend" }
+  tags = { Name = "${local.name_prefix}-tg-api-tls", Tier = "backend" }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # ---------------------------------------------------------------------------
@@ -143,7 +151,7 @@ resource "aws_lb_target_group_attachment" "frontend" {
 
   target_group_arn = aws_lb_target_group.frontend.arn
   target_id        = aws_instance.app[count.index].id
-  port             = 8080
+  port             = 8443
 }
 
 resource "aws_lb_target_group_attachment" "backend" {

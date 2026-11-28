@@ -11,6 +11,19 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
+    command:
+      - python
+      - -m
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --ssl-keyfile
+      - /run/medinet-tls/internal.key
+      - --ssl-certfile
+      - /run/medinet-tls/internal.crt
     environment:
       DB_HOST: ${DB_HOST:?Define DB_HOST en .env}
       POSTGRES_DB: ${POSTGRES_DB:?Define POSTGRES_DB en .env}
@@ -21,13 +34,15 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
       API_ROOT_PATH: /api
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      test: ["CMD", "python", "-c", "import ssl, urllib.request; context = ssl.create_default_context(cafile='/run/medinet-tls/internal.crt'); urllib.request.urlopen('https://localhost:8000/health/ready', context=context, timeout=3)"]
       interval: 15s
       timeout: 5s
       retries: 5
       start_period: 30s
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
+    volumes:
+      - ./tls:/run/medinet-tls:ro
     logging:
       driver: json-file
       options:
@@ -38,17 +53,20 @@ services:
     image: ${IMAGE_PREFIX:?Define IMAGE_PREFIX en .env}-web:${IMAGE_TAG:?Define IMAGE_TAG en .env}
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "8443:8443"
+    command: ["nginx", "-c", "/etc/nginx/nginx.aws.conf", "-g", "daemon off;"]
     depends_on:
       api: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      test: ["CMD", "sh", "-c", "SSL_CERT_FILE=/run/medinet-tls/internal.crt wget -q -O /dev/null https://127.0.0.1:8443/"]
       interval: 15s
       timeout: 5s
       retries: 5
       start_period: 15s
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
+    volumes:
+      - ./tls:/run/medinet-tls:ro
     logging:
       driver: json-file
       options:

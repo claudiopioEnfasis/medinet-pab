@@ -12,6 +12,7 @@ FROM nginx/nginx-unprivileged:1.30.8-alpine-slim@sha256:04c98c78c1de60ddeada00d7
 USER root
 RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.aws.conf /etc/nginx/nginx.aws.conf
 COPY --from=builder /build/dist /usr/share/nginx/html
 USER 101
 EXPOSE 8080

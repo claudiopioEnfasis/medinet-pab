@@ -8,7 +8,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 echo "[1/6] Instalando Docker, Compose v2 y Git"
 apt-get update -y
-apt-get install -y --no-install-recommends ca-certificates curl git docker.io docker-compose-v2 unzip
+apt-get install -y --no-install-recommends ca-certificates curl git docker.io docker-compose-v2 openssl unzip
 systemctl enable --now docker
 umask 077
 tmp=$(mktemp -d)
@@ -42,6 +42,23 @@ JWT_SECRET=${jwt_secret}
 MEDINET_ENV
 printf 'POSTGRES_USER=medinet_runtime\nPOSTGRES_PASSWORD=%s\n' "$runtime_password" >> /opt/medinet/.env
 chmod 0600 /opt/medinet/.env
+
+# Certificado interno efímero por nodo. El ALB cifra el salto hacia EC2 y
+# Nginx valida el mismo certificado al comunicarse con FastAPI.
+install -d -m 0750 -o root -g 101 /opt/medinet/tls
+openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 365 \
+  -keyout /opt/medinet/tls/internal.key \
+  -out /opt/medinet/tls/internal.crt \
+  -subj '/CN=medinet-internal' \
+  -addext 'subjectAltName=DNS:api,DNS:localhost,IP:127.0.0.1' \
+  -addext 'basicConstraints=critical,CA:FALSE' \
+  -addext 'keyUsage=critical,digitalSignature,keyEncipherment' \
+  -addext 'extendedKeyUsage=serverAuth'
+# API y Nginx usan el GID 101 dentro de sus contenedores. La clave solo es
+# legible por root y ese grupo; el certificado público sí puede ser leído.
+chown root:101 /opt/medinet/tls/internal.key /opt/medinet/tls/internal.crt
+chmod 0440 /opt/medinet/tls/internal.key
+chmod 0444 /opt/medinet/tls/internal.crt
 
 %{ if ghcr_token != "" ~}
   echo "[4/6] Autenticando en GHCR"
