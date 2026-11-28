@@ -210,8 +210,8 @@ jobs:
             -addext 'extendedKeyUsage=serverAuth' >/dev/null 2>&1
           chmod 0755 "$tls_dir"
           chmod 0644 "$tls_dir/internal.key" "$tls_dir/internal.crt" "$tls_dir/untrusted.crt"
-          docker run --rm --user root --add-host api:127.0.0.1 \
-            -v "$tls_dir:/run/medinet-tls:ro" medinet-pab-web:ci \
+          docker run --rm --user root --entrypoint sh --add-host api:127.0.0.1 \
+            -v "$tls_dir:/run/medinet-tls:rw" medinet-pab-web:ci \
             sh -c 'chmod 0644 /run/medinet-tls/internal.key /run/medinet-tls/internal.crt /run/medinet-tls/untrusted.crt && nginx -c /etc/nginx/nginx.aws.conf -t'
           docker network create medinet-tls-ci >/dev/null
           docker run -d --name medinet-api-tls-ci --network medinet-tls-ci \
@@ -244,8 +244,8 @@ jobs:
           else:
               raise AssertionError('La API aceptó un certificado que no pertenece al ancla confiable')
           PY
-          docker run -d --user root --name medinet-web-tls-ci --network medinet-tls-ci \
-            -v "$tls_dir:/run/medinet-tls:ro" medinet-pab-web:ci \
+          docker run -d --user root --entrypoint sh --name medinet-web-tls-ci --network medinet-tls-ci \
+            -v "$tls_dir:/run/medinet-tls:rw" medinet-pab-web:ci \
             sh -c 'chmod 0644 /run/medinet-tls/internal.key /run/medinet-tls/internal.crt && nginx -c /etc/nginx/nginx.aws.conf -g "daemon off;"'
           for _ in $(seq 1 20); do
             if docker exec medinet-web-tls-ci sh -c \
