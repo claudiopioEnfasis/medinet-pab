@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Marcador JWT fijo usado solo por el smoke test TLS del workflow"
+paths = ['''(?:^|/)\.github/workflows/ci-cd\.yml$''']
+regexes = ['''0123456789abcdef0123456789abcdef''']
