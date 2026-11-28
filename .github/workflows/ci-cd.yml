@@ -223,24 +223,35 @@ jobs:
             --host 0.0.0.0 --port 8000 \
             --ssl-keyfile /run/medinet-tls/internal.key \
             --ssl-certfile /run/medinet-tls/internal.crt
-          for _ in $(seq 1 20); do
+          api_ready=0
+          for _ in $(seq 1 60); do
             if docker exec medinet-api-tls-ci python -c \
-              "import ssl,urllib.request; c=ssl.create_default_context(cafile='/run/medinet-tls/internal.crt'); urllib.request.urlopen('https://localhost:8000/health',context=c,timeout=3)"; then
+              "import ssl,urllib.request; c=ssl.create_default_context(cafile='/run/medinet-tls/internal.crt'); urllib.request.urlopen('https://localhost:8000/health',context=c,timeout=3)" >/dev/null 2>&1; then
+              api_ready=1
               break
             fi
             sleep 1
           done
+          if [ "$api_ready" != 1 ]; then
+            echo '--- logs medinet-api-tls-ci ---'
+            docker logs medinet-api-tls-ci 2>&1 || true
+            echo '--- logs medinet-web-tls-ci ---'
+            docker logs medinet-web-tls-ci 2>&1 || true
+            exit 1
+          fi
           docker exec medinet-api-tls-ci python -c \
             "import ssl,urllib.request; c=ssl.create_default_context(cafile='/run/medinet-tls/internal.crt'); assert urllib.request.urlopen('https://localhost:8000/health',context=c,timeout=3).status == 200"
           docker exec -i medinet-api-tls-ci python - <<'PY'
           import ssl
+          import urllib.error
           import urllib.request
 
           context = ssl.create_default_context(cafile='/run/medinet-tls/untrusted.crt')
           try:
               urllib.request.urlopen('https://localhost:8000/health', context=context, timeout=3)
-          except ssl.SSLCertVerificationError:
-              pass
+          except urllib.error.URLError as error:
+              if not isinstance(error.reason, ssl.SSLCertVerificationError):
+                  raise
           else:
               raise AssertionError('La API aceptó un certificado que no pertenece al ancla confiable')
           PY
