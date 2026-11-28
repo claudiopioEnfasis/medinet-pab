@@ -1,7 +1,11 @@
 [extend]
 useDefault = true
 
-[[allowlists]]
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
 description = "Marcador JWT fijo usado solo por el smoke test TLS del workflow"
+condition = "AND"
 paths = ['''(?:^|/)\.github/workflows/ci-cd\.yml$''']
 regexes = ['''0123456789abcdef0123456789abcdef''']

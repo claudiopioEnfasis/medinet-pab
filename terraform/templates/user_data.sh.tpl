@@ -17,7 +17,7 @@ case $(uname -m) in x86_64|aarch64) arch=$(uname -m) ;; *) exit 1 ;; esac
 curl --fail --silent --show-error --proto '=https' --retry 3 --max-time 90 \
   "https://awscli.amazonaws.com/awscli-exe-linux-$arch.zip" -o "$tmp/aws.zip"
 unzip -q "$tmp/aws.zip" -d "$tmp"
-"$tmp/aws/install" --install-dir /opt/medinet/aws-cli --bin-dir /opt/medinet/aws-bin >/dev/null
+"$tmp/aws/install" --install-dir /opt/aws-cli --bin-dir /usr/local/bin >/dev/null
 
 echo "[2/6] Clonando repositorio en /opt/medinet"
 install -d -m 0755 /opt/medinet
@@ -27,7 +27,7 @@ fi
 cd /opt/medinet
 
 echo "[3/6] Escribiendo variables de entorno del nodo"
-runtime_password=$(/opt/medinet/aws-bin/aws ssm get-parameter --region '${aws_region}' \
+runtime_password=$(/usr/local/bin/aws ssm get-parameter --region '${aws_region}' \
   --name '${runtime_param}' --with-decryption --query 'Parameter.Value' --output text --no-cli-pager)
 if [[ ! "$runtime_password" =~ ^[A-Za-z0-9_-]{48,128}$ ]]; then
   echo 'Formato inválido para la credencial de ejecución' >&2

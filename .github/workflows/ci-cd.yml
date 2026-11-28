@@ -201,13 +201,21 @@ jobs:
             -addext 'basicConstraints=critical,CA:FALSE' \
             -addext 'keyUsage=critical,digitalSignature,keyEncipherment' \
             -addext 'extendedKeyUsage=serverAuth' >/dev/null 2>&1
+          openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 1 \
+            -keyout "$tls_dir/untrusted.key" -out "$tls_dir/untrusted.crt" \
+            -subj '/CN=untrusted' \
+            -addext 'subjectAltName=DNS:api' \
+            -addext 'basicConstraints=critical,CA:FALSE' \
+            -addext 'keyUsage=critical,digitalSignature,keyEncipherment' \
+            -addext 'extendedKeyUsage=serverAuth' >/dev/null 2>&1
           chmod 0755 "$tls_dir"
-          chmod 0444 "$tls_dir/internal.key" "$tls_dir/internal.crt"
+          chmod 0444 "$tls_dir/internal.key" "$tls_dir/internal.crt" "$tls_dir/untrusted.crt"
           docker run --rm --add-host api:127.0.0.1 \
             -v "$tls_dir:/run/medinet-tls:ro" medinet-pab-web:ci \
             nginx -c /etc/nginx/nginx.aws.conf -t
           docker network create medinet-tls-ci >/dev/null
           docker run -d --name medinet-api-tls-ci --network medinet-tls-ci \
+            --network-alias api \
             -v "$tls_dir:/run/medinet-tls:ro" \
             -e 'DATABASE_URL=sqlite+pysqlite:///:memory:' \
             -e 'JWT_SECRET=0123456789abcdef0123456789abcdef' \
@@ -224,6 +232,18 @@ jobs:
           done
           docker exec medinet-api-tls-ci python -c \
             "import ssl,urllib.request; c=ssl.create_default_context(cafile='/run/medinet-tls/internal.crt'); assert urllib.request.urlopen('https://localhost:8000/health',context=c,timeout=3).status == 200"
+          docker exec -i medinet-api-tls-ci python - <<'PY'
+          import ssl
+          import urllib.request
+
+          context = ssl.create_default_context(cafile='/run/medinet-tls/untrusted.crt')
+          try:
+              urllib.request.urlopen('https://localhost:8000/health', context=context, timeout=3)
+          except ssl.SSLCertVerificationError:
+              pass
+          else:
+              raise AssertionError('La API aceptó un certificado que no pertenece al ancla confiable')
+          PY
           docker run -d --name medinet-web-tls-ci --network medinet-tls-ci \
             -v "$tls_dir:/run/medinet-tls:ro" medinet-pab-web:ci \
             nginx -c /etc/nginx/nginx.aws.conf -g 'daemon off;'
