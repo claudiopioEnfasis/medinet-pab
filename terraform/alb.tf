@@ -56,7 +56,7 @@ resource "aws_lb_target_group" "frontend" {
 
 resource "aws_lb_target_group" "backend" {
   name        = "${local.name_prefix}-tg-api-tls"
-  port        = 8000
+  port        = 8444
   protocol    = "HTTPS"
   vpc_id      = aws_vpc.main.id
   target_type = "instance"
@@ -159,5 +159,5 @@ resource "aws_lb_target_group_attachment" "backend" {
 
   target_group_arn = aws_lb_target_group.backend.arn
   target_id        = aws_instance.app[count.index].id
-  port             = 8000
+  port             = 8444
 }

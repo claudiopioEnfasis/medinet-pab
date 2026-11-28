@@ -52,8 +52,8 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_app_api" {
   security_group_id            = aws_security_group.alb.id
   description                  = "Solo el backend de los nodos, sin rangos abiertos"
   ip_protocol                  = "tcp"
-  from_port                    = 8000
-  to_port                      = 8000
+  from_port                    = 8444
+  to_port                      = 8444
   referenced_security_group_id = aws_security_group.app.id
 }
 
@@ -68,7 +68,7 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_app_api" {
 #tfsec:ignore:AVD-AWS-0104
 resource "aws_security_group" "app" {
   name        = "${local.name_prefix}-app"
-  description = "Nodos EC2: web TLS 8443 y api TLS 8000 solo desde el SG del ALB"
+  description = "Nodos EC2: web TLS 8443 y api TLS 8444 solo desde el SG del ALB"
   vpc_id      = aws_vpc.main.id
 
   ingress {
@@ -80,9 +80,9 @@ resource "aws_security_group" "app" {
   }
 
   ingress {
-    description     = "Backend FastAPI TLS solo desde el ALB (health checks y /health)"
-    from_port       = 8000
-    to_port         = 8000
+    description     = "Backend TLS solo desde el ALB (health checks y /health)"
+    from_port       = 8444
+    to_port         = 8444
     protocol        = "tcp"
     security_groups = [aws_security_group.alb.id]
   }

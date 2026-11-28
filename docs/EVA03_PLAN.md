@@ -89,7 +89,7 @@ el nombre resultante y, entre paréntesis, la dirección Terraform del recurso.
         |  Subred privada AZ-a   |  Subred privada AZ-b    |
         |  10.20.20.0/24         |  10.20.21.0/24          |
         |                        |                         |
-        | EC2 app-1 (TLS 8000/8443)| EC2 app-2 (TLS 8000/8443)| sin IP publica
+        | EC2 app-1 (TLS 8443/8444)| EC2 app-2 (TLS 8443/8444)| sin IP publica
         |  aws_instance.app[0]   |  aws_instance.app[1]    |
         |                        |                         |
         |        +-------+-------+                         |
@@ -119,8 +119,8 @@ ingreso directo a las instancias ni a la base de datos.
 
 | Capa | Security Group | Ingreso permitido | Egreso permitido |
 |---|---|---|---|
-| Borde | `medinet-pab-eval03-alb` — `aws_security_group.alb` | TCP 80 y TCP 443 desde `var.allowed_web_cidrs` (por defecto `0.0.0.0/0`) | TCP 8443 y TCP 8000 **solo** hacia `aws_security_group.app` mediante TLS (`aws_vpc_security_group_egress_rule.alb_to_app_web` y `.alb_to_app_api`) |
-| Aplicación | `medinet-pab-eval03-app` — `aws_security_group.app` | TCP 8443 (Nginx HTTPS) y TCP 8000 (FastAPI HTTPS) **solo** desde `aws_security_group.alb` | TCP 443 y TCP 80 hacia `0.0.0.0/0` (arranque: apt, git clone, GHCR); TCP/UDP 53 y TCP 5432 dentro de `var.vpc_cidr` |
+| Borde | `medinet-pab-eval03-alb` — `aws_security_group.alb` | TCP 80 y TCP 443 desde `var.allowed_web_cidrs` (por defecto `0.0.0.0/0`) | TCP 8443 y TCP 8444 **solo** hacia `aws_security_group.app` mediante TLS (`aws_vpc_security_group_egress_rule.alb_to_app_web` y `.alb_to_app_api`) |
+| Aplicación | `medinet-pab-eval03-app` — `aws_security_group.app` | TCP 8443 (frontend HTTPS) y TCP 8444 (health/API HTTPS) **solo** desde `aws_security_group.alb` | TCP 443 y TCP 80 hacia `0.0.0.0/0` (arranque: apt, git clone, GHCR); TCP/UDP 53 y TCP 5432 dentro de `var.vpc_cidr` |
 | Datos | `medinet-pab-eval03-db` — `aws_security_group.db` | TCP 5432 **solo** desde `aws_security_group.app` | Sin bloques `egress` declarados |
 
 Nota de diseño: el egreso del SG de aplicación no crea superficie de ataque porque **no hay reglas de
@@ -137,8 +137,8 @@ aplicación.
 | Listener HTTP | `medinet-pab-eval03-listener-http` — `aws_lb_listener.http_redirect`: puerto 80, acción `redirect` a 443 con `HTTP_301` |
 | Regla de salud | `medinet-pab-eval03-rule-backend-health` — `aws_lb_listener_rule.backend_health`, prioridad 10, rutas `/health` y `/health/ready` → target group de backend |
 | Target group frontend | `medinet-pab-eval03-tg-web-tls` — `aws_lb_target_group.frontend`: HTTPS 8443, health check HTTPS sobre `local.frontend_health_path` (`/`), intervalo 15 s, timeout 5 s, umbrales 2/3 |
-| Target group backend | `medinet-pab-eval03-tg-api-tls` — `aws_lb_target_group.backend`: HTTPS 8000, health check HTTPS sobre `local.backend_health_path` (`/health/ready`, consulta a PostgreSQL), intervalo 15 s, timeout 5 s, umbrales 2/3 |
-| Registro de nodos | `aws_lb_target_group_attachment.frontend` y `.backend`, `count = var.instance_count`, puertos 8443 y 8000 |
+| Target group backend | `medinet-pab-eval03-tg-api-tls` — `aws_lb_target_group.backend`: HTTPS 8444, health check HTTPS sobre `local.backend_health_path` (`/health/ready`, consulta a PostgreSQL), intervalo 15 s, timeout 5 s, umbrales 2/3 |
+| Registro de nodos | `aws_lb_target_group_attachment.frontend` y `.backend`, `count = var.instance_count`, puertos 8443 y 8444 |
 
 Ambos target groups usan `deregistration_delay = 30`, lo que acorta la salida de un nodo durante la
 prueba de failover.
@@ -151,7 +151,7 @@ prueba de failover.
 | Launch template | `aws_launch_template.app`: `instance_type = var.instance_type` (`t3.micro`), `ebs_optimized = true`, monitoring detallado activo, `metadata_options.http_tokens = "required"` (IMDSv2, hop limit 1), disco raíz `/dev/sda1` `gp3` de `var.root_volume_size_gb` (20 GB) **cifrado** |
 | Perfil de instancia | `data.aws_iam_instance_profile.lab` sobre `var.lab_instance_profile_name` (`LabInstanceProfile`) — no se crea IAM propio |
 | Instancias | `aws_instance.app` con `count = var.instance_count` (2), en `aws_subnet.private[count.index % var.availability_zone_count]` (round-robin: una por AZ), `associate_public_ip_address = false`, SG `aws_security_group.app` |
-| Bootstrap | `templates/user_data.sh.tpl`: instala Docker/Compose/OpenSSL, clona `var.repo_url`, escribe `.env` con permisos `0600`, genera un certificado interno por nodo y levanta `compose.aws.yaml` (API HTTPS 8000, web HTTPS 8443). Solo el nodo `count.index == 0` ejecuta migraciones Alembic |
+| Bootstrap | `templates/user_data.sh.tpl`: instala Docker/Compose/OpenSSL, clona `var.repo_url`, escribe `.env` con permisos `0600`, genera un certificado interno por nodo y levanta `compose.aws.yaml` (API interna HTTPS 8000; ALB hacia Nginx por HTTPS 8443/8444). Solo el nodo `count.index == 0` ejecuta migraciones Alembic |
 
 ### 2.7 Capa de datos
 

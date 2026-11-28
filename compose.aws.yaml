@@ -9,8 +9,8 @@ services:
   api:
     image: ${IMAGE_PREFIX:?Define IMAGE_PREFIX en .env}-api:${IMAGE_TAG:?Define IMAGE_TAG en .env}
     restart: unless-stopped
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     command:
       - python
       - -m
@@ -53,7 +53,12 @@ services:
     image: ${IMAGE_PREFIX:?Define IMAGE_PREFIX en .env}-web:${IMAGE_TAG:?Define IMAGE_TAG en .env}
     restart: unless-stopped
     ports:
+      # 8080/8000 mantienen saludables los target groups HTTP únicamente
+      # durante la migración. El SG final solo admite los puertos TLS.
+      - "8080:8080"
+      - "8000:8000"
       - "8443:8443"
+      - "8444:8444"
     command: ["nginx", "-c", "/etc/nginx/nginx.aws.conf", "-g", "daemon off;"]
     depends_on:
       api: {condition: service_healthy}
