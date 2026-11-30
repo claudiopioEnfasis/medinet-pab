@@ -64,6 +64,7 @@ resource "aws_launch_template" "app" {
   user_data = base64encode(templatefile("${path.module}/templates/user_data.sh.tpl", {
     image_prefix   = var.image_prefix
     image_tag      = var.image_tag
+    web_digest     = var.web_image_digest
     db_host        = aws_db_instance.main.address
     db_name        = var.db_name
     db_user        = ""
@@ -110,10 +111,12 @@ resource "aws_instance" "app" {
     version = "$Latest"
   }
 
-  # Solo el primer nodo aplica migraciones, para evitar carreras en el esquema.
-  user_data = count.index == 0 ? base64encode(templatefile("${path.module}/templates/user_data.sh.tpl", {
+  # Todos los nodos se aprovisionan igual; solo el primero aplica migraciones.
+  # Un nodo sin user_data quedaría sin Docker ni aplicación al reemplazarse.
+  user_data = base64encode(templatefile("${path.module}/templates/user_data.sh.tpl", {
     image_prefix   = var.image_prefix
     image_tag      = var.image_tag
+    web_digest     = var.web_image_digest
     db_host        = aws_db_instance.main.address
     db_name        = var.db_name
     db_user        = var.db_username
@@ -125,8 +128,8 @@ resource "aws_instance" "app" {
     ghcr_token     = var.ghcr_token
     repo_url       = var.repo_url
     repo_branch    = var.repo_branch
-    run_migrations = true
-  })) : null
+    run_migrations = count.index == 0
+  }))
 
   user_data_replace_on_change = true
 
@@ -138,6 +141,7 @@ resource "aws_instance" "app" {
   tags = {
     Name = "${local.name_prefix}-app-${count.index + 1}"
     AZ   = local.azs[count.index % var.availability_zone_count]
+    Tier = "app"
   }
 
   lifecycle {

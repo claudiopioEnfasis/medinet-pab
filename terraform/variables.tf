@@ -133,6 +133,27 @@ variable "image_prefix" {
   type        = string
 }
 
+variable "tls_traffic_percent" {
+  description = "Porcentaje hacia destinos HTTPS; usar 0 durante la asociación inicial o reversión."
+  type        = number
+  default     = 100
+  validation {
+    condition     = contains([0, 10, 100], var.tls_traffic_percent)
+    error_message = "Las etapas admitidas son 0, 10 y 100."
+  }
+}
+
+variable "web_image_digest" {
+  description = "Digest del frontend con listeners TLS y cabeceras CSP verificadas en EC2."
+  type        = string
+  default     = "sha256:10e7906fe3e97b4d78029bfc60ab6ae937111d7832e0e2e90076edcd8aed7fe4"
+
+  validation {
+    condition     = can(regex("^sha256:[0-9a-f]{64}$", var.web_image_digest))
+    error_message = "Usa un digest SHA-256 de GHCR, no una etiqueta."
+  }
+}
+
 variable "image_tag" {
   description = "Etiqueta de las imágenes (sha-<commit> publicado por CI)."
   type        = string

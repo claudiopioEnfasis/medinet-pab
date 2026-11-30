@@ -127,8 +127,17 @@ resource "aws_lb_listener" "https" {
   # El listener TLS cubre las respuestas del frontend y las rutas directas de la API.
   routing_http_response_strict_transport_security_header_value = "max-age=31536000"
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.frontend.arn
+    type = "forward"
+    forward {
+      target_group {
+        arn    = aws_lb_target_group.frontend_tls.arn
+        weight = var.tls_traffic_percent
+      }
+      target_group {
+        arn    = aws_lb_target_group.frontend.arn
+        weight = 100 - var.tls_traffic_percent
+      }
+    }
   }
   tags = { Name = "${local.name_prefix}-listener-https" }
 }
@@ -153,8 +162,17 @@ resource "aws_lb_listener_rule" "backend_health" {
   listener_arn = aws_lb_listener.https.arn
   priority     = 10
   action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.backend.arn
+    type = "forward"
+    forward {
+      target_group {
+        arn    = aws_lb_target_group.backend_tls.arn
+        weight = var.tls_traffic_percent
+      }
+      target_group {
+        arn    = aws_lb_target_group.backend.arn
+        weight = 100 - var.tls_traffic_percent
+      }
+    }
   }
   condition {
     path_pattern {

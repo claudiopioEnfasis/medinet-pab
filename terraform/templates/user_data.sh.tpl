@@ -36,12 +36,18 @@ fi
 cat > /opt/medinet/.env <<'MEDINET_ENV'
 IMAGE_PREFIX=${image_prefix}
 IMAGE_TAG=${image_tag}
+COMPOSE_FILE=compose.aws.yaml:compose.web-pin.yaml
 DB_HOST=${db_host}
 POSTGRES_DB=${db_name}
 JWT_SECRET=${jwt_secret}
 MEDINET_ENV
 printf 'POSTGRES_USER=medinet_runtime\nPOSTGRES_PASSWORD=%s\n' "$runtime_password" >> /opt/medinet/.env
 chmod 0600 /opt/medinet/.env
+cat > compose.web-pin.yaml <<'WEB_PIN'
+services:
+  web:
+    image: ${image_prefix}-web@${web_digest}
+WEB_PIN
 
 # Certificado interno efímero por nodo. El ALB cifra el salto hacia EC2 y
 # Nginx valida el mismo certificado al comunicarse con FastAPI.
@@ -101,5 +107,5 @@ echo "[5/6] Este nodo no ejecuta migraciones (las aplica el primer nodo)"
 unset runtime_password
 
 echo "[6/6] Levantando API y frontend endurecidos"
-docker compose -f compose.aws.yaml up -d --remove-orphans
-docker compose -f compose.aws.yaml ps
+docker compose up -d --remove-orphans
+docker compose ps
