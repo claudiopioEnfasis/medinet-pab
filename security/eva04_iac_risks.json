@@ -1,0 +1,24 @@
+{
+  "review_date": "2026-12-18",
+  "owner": "Grupo 7 / responsable de AWS Academy",
+  "review_expires": "2027-01-17",
+  "open_findings": [
+    {
+      "check_id": "CKV2_AWS_11",
+      "resource": "aws_vpc.main",
+      "reason": "Flow Logs hacia CloudWatch requiere rol con trust vpc-flow-logs.amazonaws.com y permisos de logs. La restricción de crear/modificar IAM se reporta en docs/EVA03_PLAN.md sección 5; no se ha comprobado independientemente en la cuenta en esta revisión sin despliegue.",
+      "risk": "Sin telemetría de flujos VPC para investigar conexiones rechazadas o movimiento lateral.",
+      "compensating_controls": "EC2/RDS privados, SG encadenados, egress limitado, TLS entre capas y auditoría PAB. No equivalen a VPC Flow Logs.",
+      "resolution": "El administrador del laboratorio debe proporcionar un rol y destino autorizados; después definir aws_flow_log y verificar entrega. Pendiente antes de producción.",
+      "evidence": "docs/EVA04_REVISION_FINAL.md#riesgo-abierto-de-aws-academy"
+    }
+  ],
+  "existing_suppressions": [
+    {"check_id":"CKV_AWS_91","resource":"aws_lb.main","reason":"ALB access logs requiere bucket/política autorizados; restricción reportada del laboratorio, sin verificar AccessDenied en esta revisión.","risk":"Sin access logs centralizados del ALB; logs de aplicación no sustituyen esa evidencia."},
+    {"check_id":"CKV2_AWS_28","resource":"aws_lb.main","reason":"WAF fuera del alcance académico autorizado y reportado como no habilitado en Academy; no se afirma denegación comprobada en esta cuenta.","risk":"Sin filtrado WAF L7; validación/RBAC/rate limit permanecen activos."},
+    {"check_id":"CKV_AWS_118","resource":"aws_db_instance.main","reason":"Enhanced Monitoring necesita un rol confiado al servicio de monitoring; limitación IAM declarada por el equipo.","risk":"Sin métricas de SO de RDS; se mantienen métricas/logs estándar."},
+    {"check_id":"CKV_AWS_353","resource":"aws_db_instance.main","reason":"Performance Insights se conserva deshabilitado por alcance/presupuesto del laboratorio. Es una decisión de alcance, no una imposibilidad técnica demostrada.","risk":"Menor diagnóstico del rendimiento de consultas. Revisar compatibilidad/costo antes de producción."},
+    {"check_id":"CKV_AWS_260","resource":"aws_security_group.alb","reason":"Ingreso 80 exclusivamente al ALB para redirección 301 a 443; listener verificado en código, sin contenido HTTP.","risk":"Solo se admite la redirección HTTP; todos los target groups pasan a HTTPS."},
+    {"check_id":"CKV_AWS_382","resource":"aws_security_group.db","reason":"Sin egress de RDS iniciado por la aplicación. Los SG son stateful; las respuestas a conexiones entrantes no requieren regla de salida.","risk":"Revisar egress efectivo antes de aplicar; no se declaró tráfico saliente nuevo."}
+  ]
+}

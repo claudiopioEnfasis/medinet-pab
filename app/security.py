@@ -10,6 +10,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .config import integration_settings
+from .integrations import validate_identity
 from .db import get_db
 from .models import AppUser
 
@@ -59,6 +61,8 @@ def current_user(
     invalid = HTTPException(status_code=401, detail="No autenticado", headers={"WWW-Authenticate": "Bearer"})
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise invalid
+    if integration_settings().mode != "local":
+        return validate_identity(credentials.credentials)
     try:
         claims = jwt.decode(
             credentials.credentials, _secret(), algorithms=["HS256"],

@@ -30,6 +30,10 @@ resource "aws_db_instance" "main" {
   password = random_password.db.result
   port     = 5432
 
+  # Habilitar capacidad IAM no obliga al runtime existente a cambiar su login.
+  iam_database_authentication_enabled = true
+  parameter_group_name                = aws_db_parameter_group.main.name
+
   allocated_storage     = var.db_allocated_storage_gb
   storage_type          = "gp3"
   storage_encrypted     = true
@@ -52,13 +56,46 @@ resource "aws_db_instance" "main" {
 
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
 
-  #checkov:skip=CKV_AWS_161:La aplicacion usa autenticacion por contrasena generada; IAM auth no es compatible con el driver actual; Justificacion: docs/EVA03_PLAN.md seccion 4.
-  #checkov:skip=CKV_AWS_118:Enhanced monitoring requiere rol IAM que AWS Academy no permite crear; Justificacion: docs/EVA03_PLAN.md seccion 4.
-  #checkov:skip=CKV_AWS_353:Performance Insights tiene costo adicional en el laboratorio; Justificacion: docs/EVA03_PLAN.md seccion 4.
+  #checkov:skip=CKV_AWS_118:Enhanced monitoring requiere rol de servicio; limitación IAM reportada por el equipo; revisión/caducidad: docs/EVA04_REVISION_FINAL.md.
+  #checkov:skip=CKV_AWS_353:Performance Insights fuera del presupuesto/alcance académico, no denegación técnica demostrada; revisión: docs/EVA04_REVISION_FINAL.md.
 
-  #checkov:skip=CKV_AWS_293:Entorno de laboratorio: se requiere terraform destroy; produccion debe activar db_deletion_protection; Justificacion: docs/EVA03_PLAN.md seccion 4.
 
-  skip_final_snapshot = true
+  skip_final_snapshot       = false
+  final_snapshot_identifier = "${local.name_prefix}-final"
 
   tags = { Name = "${local.name_prefix}-postgres", Tier = "data" }
+}
+
+
+# Consultas lentas sin valores de parámetros. Solo datos sintéticos del
+# laboratorio; revisar privacidad/retención y DDL administrativo antes de aplicar.
+resource "aws_db_parameter_group" "main" {
+  name_prefix = "${local.name_prefix}-logging-"
+  family      = "postgres${split(".", var.db_engine_version)[0]}"
+  description = "TLS y consultas lentas con parametros redactados"
+
+  parameter {
+    name  = "rds.force_ssl"
+    value = "1"
+  }
+  parameter {
+    name  = "log_statement"
+    value = "none"
+  }
+  parameter {
+    name  = "log_min_duration_statement"
+    value = "1000"
+  }
+  parameter {
+    name  = "log_parameter_max_length"
+    value = "0"
+  }
+  parameter {
+    name  = "log_parameter_max_length_on_error"
+    value = "0"
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }

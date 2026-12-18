@@ -18,10 +18,14 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt \
     && python -m pip uninstall --yes pip \
     && rm -rf /wheels \
-    && addgroup -S appgroup \
-    && adduser -S appuser -G appgroup
+    && addgroup -S -g 10001 appgroup \
+    && adduser -S -u 10001 appuser -G appgroup \
+    && (getent group 101 > /dev/null || addgroup -S -g 101 pabtls) \
+    && addgroup appuser "$(getent group 101 | cut -d: -f1)"
 COPY --chown=appuser:appgroup app ./app
 COPY --chown=appuser:appgroup scripts ./scripts
+COPY --chown=appuser:appgroup mocks ./mocks
+RUN mkdir -p /data && chown appuser:appgroup /data
 COPY --chown=appuser:appgroup migrations ./migrations
 COPY --chown=appuser:appgroup alembic.ini ./alembic.ini
 USER appuser

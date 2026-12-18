@@ -160,3 +160,23 @@ La revisión local aprobó 76 pruebas. Existe una ejecución remota exitosa del
 commit anterior; estos cambios todavía requieren push autorizado y una nueva
 validación remota. EC2 permanece deshabilitado, pendiente de preparación,
 protecciones de GitHub disponibles según el plan, HTTPS y prueba real de entrega.
+
+## Preparación EVA 4: integración REST con proveedores simulados
+
+La rama `eva04` incorpora cuatro mocks FastAPI separados (IAM/PAC/MED/AUD), JWT RS256,
+referencias PAC/MED en PostgreSQL y auditoría externa con outbox/reintentos idempotentes.
+Los contratos son propuestas de demostración y todos los datos son ficticios.
+La composición independiente no utiliza los volúmenes ni los archivos `.env` de EVA 3.
+
+```bash
+.venv/bin/python -m pip install -r requirements-dev.txt -r requirements-security.txt
+.venv/bin/python -m scripts.eva04_setup
+docker compose --env-file .eva04/config.env -f compose.eva04.yaml up -d --build --wait --wait-timeout 180
+```
+
+Interfaz: http://127.0.0.1:3404. Credenciales sintéticas privadas en `.eva04/credentials.json`.
+Documentación: [arquitectura y ejecución](docs/EVA04_INTEGRACION.md),
+[contratos propuestos](docs/EVA04_CONTRATOS_API.md),
+[resultados reales](docs/EVA04_RESULTADOS_PRUEBAS.md) y [guion de video](docs/EVA04_GUIA_DEMO.md).
+Modo `local` conserva autenticación/catálogos de EVA 3; modo `real` permanece bloqueado
+hasta confirmar contratos oficiales. No existe sustitución automática si un proveedor falla.

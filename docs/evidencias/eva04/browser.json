@@ -1,0 +1,15 @@
+{
+  "login_admin": true,
+  "surgery_id": 11,
+  "audit_event_id": "a5a17de9-a1a8-4375-936a-24502ea510e0",
+  "schedule_start_complete": true,
+  "aud_received": true,
+  "remote_catalogs_read_only": true,
+  "responsive_no_overflow": true,
+  "login_viewer": true,
+  "login_coordinator": true,
+  "diagnostics_admin_only": true,
+  "swagger": true,
+  "page_errors": [],
+  "checked_at": "2026-12-18T21:44:16.988204+00:00"
+}

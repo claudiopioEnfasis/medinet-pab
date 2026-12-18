@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import IntegrationPanel from './IntegrationPanel.jsx';
 import { API, checkAvailability, setToken, setUnauthorizedHandler } from './api.js';
 import { Empty, fmtDate, fmtTime, Icon, initialDates, Modal, ROOM_STATUS, StatusPill, SURGERY_STATUS } from './ui.jsx';
 
@@ -255,6 +256,8 @@ function Workspace({ session, onLogout }) {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [selectedDay, setSelectedDay] = useState(null);
+  const [config, setConfig] = useState(null);
+  useEffect(() => { API.config().then(setConfig).catch(() => setConfig(null)); }, []);
 
   const reload = useCallback(async () => {
     try {
@@ -304,6 +307,7 @@ function Workspace({ session, onLogout }) {
     <div className="workspace">
       <header className="topbar"><div className="mobile-brand"><Icon name="heart" size={20}/> MediNet <b>PAB</b></div><div className="breadcrumb">Plataforma hospitalaria <Icon name="arrow" size={14}/> <strong>{MENU.find(x => x.id === page)?.label}</strong></div><div className="topbar-right"><span className={`api-indicator ${connectionError ? 'api-off' : ''}`}><i/>{connectionError ? 'API sin conexión' : 'API conectada'}</span><button className="icon-button" onClick={reload} title="Actualizar datos" aria-label="Actualizar datos"><Icon name="refresh" size={19}/></button><span className="session-user" title={`Rol: ${session.role}`}>{session.username} · {session.role}</span><button type="button" className="button secondary tiny" onClick={onLogout}>Salir</button><span className="avatar">{session.username.slice(0, 2).toUpperCase()}</span></div></header>
       <main className="main">
+        {isAdmin && <IntegrationPanel/>}
         {connectionError && <div className="connection-banner" role="alert"><Icon name="alert" size={19}/><div><strong>Problema de conexión con el backend</strong><p>{connectionError}</p></div><button className="button secondary tiny" onClick={reload}>Reintentar</button></div>}
         {loading ? <div className="loading"><span className="spinner"/> Conectando con MediNet PAB…</div> : <>
           {page === 'dashboard' && <>
@@ -333,9 +337,9 @@ function Workspace({ session, onLogout }) {
           </>}
           {page === 'data' && <>
             <div className="page-heading"><div><div className="eyebrow">DIRECTORIO / DEMOSTRACIÓN</div><h1>Pacientes y equipo médico</h1><p>Registros de ejemplo para probar las validaciones del módulo PAB.</p></div></div>
-            <div className="demo-warning"><Icon name="info" size={20}/><span>Esta versión no está conectada a PAC ni MED. No ingreses nombres, RUN ni información médica real.</span></div>
-            <div className="data-grid"><section className="data-card"><div className="section-header"><div><h2>Pacientes</h2><p>{data.patients.length} registros</p></div>{isAdmin && <button className="button secondary" onClick={() => open('patient')}><Icon name="plus" size={16}/> Agregar</button>}</div>{data.patients.length ? data.patients.map(person => <div className="person-row" key={person.id}><span className="person-icon"><Icon name="users" size={19}/></span><div><strong>{person.full_name}</strong><small>{person.reference}</small></div></div>) : <Empty title="Sin pacientes" text="Registra pacientes ficticios." icon="users"/>}</section>
-              <section className="data-card"><div className="section-header"><div><h2>Equipo médico</h2><p>{data.staff.length} profesionales</p></div>{isAdmin && <button className="button secondary" onClick={() => open('staff')}><Icon name="plus" size={16}/> Agregar</button>}</div>{data.staff.length ? data.staff.map(person => <div className="person-row" key={person.id}><span className="person-icon medical"><Icon name="activity" size={19}/></span><div><strong>{person.full_name}</strong><small>{person.specialty} · {person.reference}</small></div></div>) : <Empty title="Sin profesionales" text="Registra profesionales ficticios." icon="users"/>}</section></div>
+            <div className="demo-warning"><Icon name="info" size={20}/><span>{config?.integration_mode === 'mock' ? 'PAC y MED conectados por HTTP a servicios MOCK. Datos exclusivamente ficticios.' : config?.integration_mode === 'local' ? 'Modo local EVA 3: catálogos de demostración en PAB.' : 'Consultando configuración de catálogos…'} No ingreses nombres, RUN ni información médica real.</span></div>
+            <div className="data-grid"><section className="data-card"><div className="section-header"><div><h2>Pacientes</h2><p>{data.patients.length} registros</p></div>{isAdmin && config?.catalog_writable && <button className="button secondary" onClick={() => open('patient')}><Icon name="plus" size={16}/> Agregar</button>}</div>{data.patients.length ? data.patients.map(person => <div className="person-row" key={person.id}><span className="person-icon"><Icon name="users" size={19}/></span><div><strong>{person.full_name}</strong><small>{person.reference}</small></div></div>) : <Empty title="Sin pacientes" text="Registra pacientes ficticios." icon="users"/>}</section>
+              <section className="data-card"><div className="section-header"><div><h2>Equipo médico</h2><p>{data.staff.length} profesionales</p></div>{isAdmin && config?.catalog_writable && <button className="button secondary" onClick={() => open('staff')}><Icon name="plus" size={16}/> Agregar</button>}</div>{data.staff.length ? data.staff.map(person => <div className="person-row" key={person.id}><span className="person-icon medical"><Icon name="activity" size={19}/></span><div><strong>{person.full_name}</strong><small>{person.specialty} · {person.reference}</small></div></div>) : <Empty title="Sin profesionales" text="Registra profesionales ficticios." icon="users"/>}</section></div>
           </>}
           <footer className="footer">MediNet-Core / PAB · Módulo 6 · Proyecto académico de Desarrollo Seguro · <a href="/docs" target="_blank" rel="noopener noreferrer">Documentación Swagger</a></footer>
         </>}

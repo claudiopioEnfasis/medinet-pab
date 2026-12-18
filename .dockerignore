@@ -91,3 +91,5 @@ id_ecdsa*
 **/backups
 **/.deployment
 !.env.example
+.eva04
+**/.eva04

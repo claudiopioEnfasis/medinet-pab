@@ -50,6 +50,17 @@ variable "availability_zone_count" {
   }
 }
 
+variable "allowed_availability_zones" {
+  description = "Lista cerrada de AZ permitidas. Confirmar las AZ existentes de la cuenta antes de cualquier plan/aplicación."
+  type        = list(string)
+  default     = ["us-east-1a", "us-east-1b"]
+
+  validation {
+    condition     = length(distinct(var.allowed_availability_zones)) >= 2 && alltrue([for zone in var.allowed_availability_zones : can(regex("^[a-z]{2}-[a-z]+-[0-9][a-z]$", zone))])
+    error_message = "Indica al menos dos AZ distintas y explícitas; no se permiten comodines."
+  }
+}
+
 variable "public_subnet_cidrs" {
   description = "CIDR por subred pública (una por AZ)."
   type        = list(string)
@@ -134,7 +145,7 @@ variable "image_prefix" {
 }
 
 variable "tls_traffic_percent" {
-  description = "Porcentaje hacia destinos HTTPS; usar 0 durante la asociación inicial o reversión."
+  description = "Porcentaje hacia los grupos con sufijo TLS; ambos grupos utilizan HTTPS."
   type        = number
   default     = 100
   validation {
@@ -250,5 +261,5 @@ variable "db_backup_retention_days" {
 variable "db_deletion_protection" {
   description = "Protección de borrado de RDS. Desactivar solo para terraform destroy en el laboratorio."
   type        = bool
-  default     = false
+  default     = true
 }

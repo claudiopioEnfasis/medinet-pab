@@ -39,30 +39,12 @@ resource "aws_security_group" "alb" {
   tags = { Name = "${local.name_prefix}-sg-alb", Tier = "edge" }
 }
 
-resource "aws_vpc_security_group_egress_rule" "alb_to_app_web" {
-  security_group_id            = aws_security_group.alb.id
-  description                  = "Solo el frontend de los nodos, sin rangos abiertos"
-  ip_protocol                  = "tcp"
-  from_port                    = 8080
-  to_port                      = 8080
-  referenced_security_group_id = aws_security_group.app.id
-}
-
 resource "aws_vpc_security_group_egress_rule" "alb_to_app_web_tls" {
   security_group_id            = aws_security_group.alb.id
   description                  = "Solo el frontend TLS de los nodos, sin rangos abiertos"
   ip_protocol                  = "tcp"
   from_port                    = 8443
   to_port                      = 8443
-  referenced_security_group_id = aws_security_group.app.id
-}
-
-resource "aws_vpc_security_group_egress_rule" "alb_to_app_api" {
-  security_group_id            = aws_security_group.alb.id
-  description                  = "Solo el backend de los nodos, sin rangos abiertos"
-  ip_protocol                  = "tcp"
-  from_port                    = 8000
-  to_port                      = 8000
   referenced_security_group_id = aws_security_group.app.id
 }
 
@@ -89,23 +71,6 @@ resource "aws_security_group" "app" {
   # Descripción inmutable en AWS; conservarla evita reemplazar el SG en uso.
   description = "Nodos EC2: web 8080 y api 8000 solo desde el SG del ALB"
   vpc_id      = aws_vpc.main.id
-
-  # Mantener las rutas activas mientras se comprueba la salud de los destinos TLS.
-  ingress {
-    description     = "Frontend Nginx solo desde el ALB"
-    from_port       = 8080
-    to_port         = 8080
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]
-  }
-
-  ingress {
-    description     = "Backend FastAPI solo desde el ALB (health checks y /health)"
-    from_port       = 8000
-    to_port         = 8000
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]
-  }
 
   ingress {
     description     = "Frontend Nginx TLS solo desde el ALB"
@@ -182,4 +147,14 @@ resource "aws_security_group" "db" {
   #checkov:skip=CKV_AWS_382:Security Group stateful; RDS no inicia conexiones salientes; Justificacion: docs/EVA03_PLAN.md seccion 4.
 
   tags = { Name = "${local.name_prefix}-sg-db", Tier = "data" }
+}
+
+
+# El SG por defecto no se utiliza en la aplicación y no debe permitir tráfico.
+# Solo declaración IaC: su adopción/eliminación de reglas requiere plan revisado.
+resource "aws_default_security_group" "main" {
+  vpc_id  = aws_vpc.main.id
+  ingress = []
+  egress  = []
+  tags    = { Name = "${local.name_prefix}-default-deny" }
 }

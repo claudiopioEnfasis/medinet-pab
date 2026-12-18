@@ -1,2 +1,4 @@
 bandit==1.9.4
 pip-audit==2.10.1
+# Dependencia de pip-audit: evita las revisiones vulnerables 4.2.x.
+filelock==4.3.0

@@ -1,0 +1,414 @@
+{
+  "checked_at": "2026-12-18T21:48:02.623215+00:00",
+  "branch": "eva04",
+  "base_sha": "dea1fea689663025856cb079e638263e67bd5697",
+  "git_state": "Preparado para commit/publicación exclusiva eva04; resultados remotos se registran en GitHub Actions.",
+  "preserved_eva03": "dea1fea689663025856cb079e638263e67bd5697",
+  "original_main": "bbba2377b97706294a3e16d422478259ed4af051",
+  "pytest": {
+    "passed": 122,
+    "skipped": 0,
+    "failed": 0,
+    "errors": 0,
+    "seconds": 110.72
+  },
+  "integrations": {
+    "mode": "mock",
+    "checked_at": "2026-12-18T21:11:57.241883+00:00",
+    "services": {
+      "IAM": {
+        "status": "connected",
+        "label": "MOCK"
+      },
+      "PAC": {
+        "status": "connected",
+        "label": "MOCK"
+      },
+      "MED": {
+        "status": "connected",
+        "label": "MOCK"
+      },
+      "AUD": {
+        "status": "connected",
+        "label": "MOCK"
+      },
+      "PostgreSQL": {
+        "status": "connected",
+        "label": "REAL"
+      }
+    }
+  },
+  "final_login_aud_receipt": "e65d3f92-135a-4d56-8321-441c3619d390",
+  "original_local_readiness": {
+    "3000": 200,
+    "8000": 200
+  },
+  "containers": [
+    {
+      "name": "medinet-pab-eva04-api-1",
+      "id": "f2e322a6df7196151bbdb4cb898bf3cf40219a2974c941554b19ed75d5bf89ef",
+      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "user": "appuser",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T21:09:53.430824167Z"
+    },
+    {
+      "name": "medinet-pab-eva04-web-1",
+      "id": "cf2952f349c46299bb032066942d37dfee11067d9bb74264e3dda095fc1c82de",
+      "image": "sha256:28e55b7ba5201b53536d117fa095d6a18519bc1acf0320d3ed7714d85c3e4758",
+      "user": "101",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T21:02:48.201612196Z"
+    },
+    {
+      "name": "medinet-pab-eva04-db-1",
+      "id": "b1915ef405283e1fa50c34842d95b16374b0ed56089679912c76222c4095e475",
+      "image": "sha256:c9c7057152103cea2f9b45588e45a948d6ee6b394735641f8d7d3abe50a6a0a0",
+      "user": "postgres",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T21:00:58.619859016Z"
+    },
+    {
+      "name": "medinet-pab-eva04-mock-iam-1",
+      "id": "d9b78fd75e65640bb0aef7f9fb6d378bb624ef651acfaf368302fa7f2abb3fba",
+      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "user": "appuser",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T21:09:45.483920716Z"
+    },
+    {
+      "name": "medinet-pab-eva04-mock-pac-1",
+      "id": "55e2116cecbc40c34ab233e68afbdf740ee6c390b785bb33ffd1073329760392",
+      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "user": "appuser",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T21:09:44.634872099Z"
+    },
+    {
+      "name": "medinet-pab-eva04-mock-med-1",
+      "id": "1aae50961599230963b83c0ea16fa8bd6c88ad6b124f304782bf95b9b38c8019",
+      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "user": "appuser",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T21:09:44.29290066Z"
+    },
+    {
+      "name": "medinet-pab-eva04-mock-aud-1",
+      "id": "723156cc6ddfe9a61569ea1ed65460a9a7a5f83bc502c99b79dcdf7ded781041",
+      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "user": "appuser",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T21:09:45.032650706Z"
+    },
+    {
+      "name": "medinet-pab-eva04-audit-worker-1",
+      "id": "eaf577db90c4afb45b32e3f98adb449b8240a60166eabfdc274f65a0d335deb6",
+      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "user": "appuser",
+      "state": "running",
+      "health": null,
+      "started_at": "2026-12-18T21:09:52.056587854Z"
+    },
+    {
+      "name": "medinet-pab-api-1",
+      "id": "ed825988f76fea5794945547282efcdd48c166b659eebf0ad7f1d19003d61b5a",
+      "image": "sha256:05fedf5da80c338c993d0c47bb7c12be9c28b0b8a29c07efc007f33dc2d99d9a",
+      "user": "appuser",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T20:17:54.567088914Z"
+    },
+    {
+      "name": "medinet-pab-web-1",
+      "id": "413e1d44f74999a82c51f582e56d1f1a4c83e0c330b10ef34f65cea4553b41c0",
+      "image": "sha256:41aa2581414fc58c50c435fc79fefdd9f92f428b1661062ac35af6cdf64cc595",
+      "user": "101",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T20:17:54.571686258Z"
+    },
+    {
+      "name": "medinet-pab-db-1",
+      "id": "fec04135139c56d6bdb139751e0c0e8b4863a776b01dab8ff8ca28cc9775a4d8",
+      "image": "sha256:37b440f9c1d63d966021146f86e5ccc99ab3a64204ca6befc524b1573a3a0ac8",
+      "user": "",
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-12-18T20:17:54.569406371Z"
+    }
+  ],
+  "source_sha256": [
+    {
+      "path": ".dockerignore",
+      "sha256": "343c1c16d918ab3503e1c853dda9e8cbe2e132241094c63616d6871e34898f5b"
+    },
+    {
+      "path": ".env.example",
+      "sha256": "866c8c6af713aa759eff9fc6d04040caa43df4e4a69f69f8091db3c9e4f3a573"
+    },
+    {
+      "path": ".github/workflows/ci-cd.yml",
+      "sha256": "fa9cf6d1d5a6152fb9f13b0dc9a4413c6d8d434c8efd6bc7ae2e275e3bf93573"
+    },
+    {
+      "path": ".github/workflows/iac-security.yml",
+      "sha256": "1994928df22797fb4b535d89bdd5570c2e40e7bcd9dec8032553967657a3b4d6"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "0604737823cbd1b06c1d52ff8c83351e95fe15594b16c541cb822c6f80e08782"
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "6655ba7c128d1e88824febd6f1fb348ec6d25eca1aa7cd2570d4d208bb5e0f1b"
+    },
+    {
+      "path": "Dockerfile.postgres",
+      "sha256": "d73d855c0676a7d663a6e63deb4415d715edcf8ef6c4224f76ba9a673505b40e"
+    },
+    {
+      "path": "README.md",
+      "sha256": "b4791deae2678060dad0572e7bdf9b62e927ae6a81fcb7410885b2c65738a41f"
+    },
+    {
+      "path": "app/audit.py",
+      "sha256": "db400660ac42e0b2e86a1fdb15a3a3c45ddb6d6b9f56b548f79893523502488d"
+    },
+    {
+      "path": "app/config.py",
+      "sha256": "5d6933ed90df0a4fe4b5fd287925d4ef1362ff4ad0c9acd9b759100516213006"
+    },
+    {
+      "path": "app/db.py",
+      "sha256": "71dfb7f18d5f950baa61b46a45ef32e49d33554c0d9f6a6af7cadad9aef99300"
+    },
+    {
+      "path": "app/diagnostics.py",
+      "sha256": "022aa375ccd6fde07ca8ef6d5f33b109297f780a218f6b3748db6b2e18666a17"
+    },
+    {
+      "path": "app/event_contract.py",
+      "sha256": "5ddd21db07e83a649195b6697a9cdd036a79f1571cdaa22d60ef721208db2584"
+    },
+    {
+      "path": "app/integrations.py",
+      "sha256": "f64b4f1c3ad199336ae522675b57cdc4fc631fdf190a22abcbf203bd1ff67602"
+    },
+    {
+      "path": "app/main.py",
+      "sha256": "df2e8d42b5b46738834569658e902673ea91c9e4e682f89422ed8a8564673e30"
+    },
+    {
+      "path": "app/models.py",
+      "sha256": "d4c1b714f710a2982ae8ffa991ec828411b56a5821272d108250dc050e8a746c"
+    },
+    {
+      "path": "app/schemas.py",
+      "sha256": "ebdca2d6b6cccba5cfdc8966329e5bbf96f2b1f7be6c2bd57fbe8e57d52139cd"
+    },
+    {
+      "path": "app/security.py",
+      "sha256": "4bcc59a8b52ee6649e99aef982e7c00ff1bf78e3b8b732e836d1ed612202872e"
+    },
+    {
+      "path": "compose.eva04.yaml",
+      "sha256": "d09d5b2e032204c69e9a1e616cc6940713be1131ee6187ba8f7b627868ee16b6"
+    },
+    {
+      "path": "docs/EVA04_CONTRATOS_API.md",
+      "sha256": "fe4bd9984b4872fa19099a7a82d8eed0f5c017df0b9e5732dc33e9520e4ddf04"
+    },
+    {
+      "path": "docs/EVA04_GUIA_DEMO.md",
+      "sha256": "57258449d87ca38a6e5ae5023dc04047772b11d3facbc248816dfa4bc3757cd6"
+    },
+    {
+      "path": "docs/EVA04_INTEGRACION.md",
+      "sha256": "c829ca5f7a3e5265de6b2206846dadf38aa63e1d2e9350ca2c4a2c0509e5a3ec"
+    },
+    {
+      "path": "docs/EVA04_RESULTADOS_PRUEBAS.md",
+      "sha256": "3717c0b0d8d48d83db302dca9a6797d7e539a1153920b263356cd412c79607e8"
+    },
+    {
+      "path": "docs/EVA04_REVISION_FINAL.md",
+      "sha256": "0bf6328f4032335ce496135d79e22c5a9c51642dceec13e6aa00ac7c3d127e3a"
+    },
+    {
+      "path": "frontend/Dockerfile",
+      "sha256": "8527493734515e5415f27bb8436fa0af50cb08395142c6f97246cad82b779064"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "sha256": "eecaa2c4b31d05c86a1cdb1c859876d95b6ee40eaf7266ac3e05251bc02e339a"
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "0687715884bfce4e85487ea17434753eb576f50431979f5f6979766cb056ee0f"
+    },
+    {
+      "path": "frontend/src/App.jsx",
+      "sha256": "7edab458a695650fccae5fdbb06e8ad80a4cbf204746bea33a3cf46623932f61"
+    },
+    {
+      "path": "frontend/src/IntegrationPanel.jsx",
+      "sha256": "bbc67fc231dfe3f0f07ebfc04ec120919942f23ba4ce33cdb75a8021156596b6"
+    },
+    {
+      "path": "frontend/src/api.js",
+      "sha256": "a7436e081d65d91ca981d8b9c86788cba0eb303ee4252bfe7b23a9f3e051784c"
+    },
+    {
+      "path": "frontend/src/styles.css",
+      "sha256": "20b2d764b286377725b4e009d4dc7452ae60edabe71e12c4ecc2265e2652f914"
+    },
+    {
+      "path": "migrations/versions/0003_integration_outbox.py",
+      "sha256": "7bb77f48695da8f7d62b77448bee8e8c929cb89d8883b2bf635111a422a6a914"
+    },
+    {
+      "path": "mocks/__init__.py",
+      "sha256": "ed65333bfd2651344ad0e3b169117bc90b37663c7cdb457bc6751ffa7c70fd01"
+    },
+    {
+      "path": "mocks/aud/main.py",
+      "sha256": "862a0c9d85c82153e889ca8840a82f7109dfed897ec5ef8ac82ccd2a23e4fbe5"
+    },
+    {
+      "path": "mocks/common.py",
+      "sha256": "0478cdaf1e4cc7f8628bb07c670ed0c6f35e00915ac64b4212eb570a6086fd61"
+    },
+    {
+      "path": "mocks/iam/main.py",
+      "sha256": "139a9b0b72e0d28ed150bbb9fba9b63cb7bfe36f0b7bb3782a32db83cb257a45"
+    },
+    {
+      "path": "mocks/med/main.py",
+      "sha256": "744cf68d510641bfcd3923e58798d678678bc71e8af64e31f1024f0283297c61"
+    },
+    {
+      "path": "mocks/pac/main.py",
+      "sha256": "ba09ad5c7fe4ab4824569da67cfe25d58a80beb5afa6c453e2e10c81282f209d"
+    },
+    {
+      "path": "requirements-security.txt",
+      "sha256": "da4edf29898b04b39f3d888a0bf08866053df698c3c985f8f32197bb8e9fa692"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "d11337486054b68b28256fdaf08cd8b1348b53f9ba59a4fb6aa941cc6a15a0e1"
+    },
+    {
+      "path": "scripts/audit_publication.py",
+      "sha256": "5a3fc9e5d89b467d452c7d817a00f9bbc934449024bc245e92e32dd51ac4c5a9"
+    },
+    {
+      "path": "scripts/audit_worker.py",
+      "sha256": "199165aefdf0b18b06ca23d02cf4e30234de5d0207bd206522e17a585fac1e52"
+    },
+    {
+      "path": "scripts/check_iac_report.py",
+      "sha256": "5703e1391dd23b06e42ec047aa927b85185a4abba9026b1b853678b02ba61ff0"
+    },
+    {
+      "path": "scripts/ci_checks.py",
+      "sha256": "7ea4955212cf25226ed742cda7cee2724cd6a85322cc079cc5dc667d42e27dd9"
+    },
+    {
+      "path": "scripts/db_privileges.py",
+      "sha256": "120e4b27328d742bc20abf3e2d430c7354919143bdb7748401b18be525e76c15"
+    },
+    {
+      "path": "scripts/eva04_bootstrap.py",
+      "sha256": "c0d81b5749b056aac626134d417620b786ec96359c5dbcecce9cd26ac14eff17"
+    },
+    {
+      "path": "scripts/eva04_resilience.py",
+      "sha256": "c5f58e2c73dea575abf48e09e95b97eb118878a7a4484951b4a1823e588f5a46"
+    },
+    {
+      "path": "scripts/eva04_setup.py",
+      "sha256": "3d1094da4e52f3227920d5e743a875248b927f82623a04739a8c0798274ab88e"
+    },
+    {
+      "path": "scripts/eva04_smoke.py",
+      "sha256": "10f65b0868db5095be20b63ab9f6d5c66ebe946f9e40ab733e1b0438e89c9dd9"
+    },
+    {
+      "path": "scripts/eva04_test.py",
+      "sha256": "bb22d24569a4d3e10eb01b32608c2648970cbb04aba98e8daebb3f095cdc5ab7"
+    },
+    {
+      "path": "scripts/migrate.py",
+      "sha256": "abbd9eb1f121fbf20dac5e10d93a0a63b41040ed24c4231206fa3a956356b505"
+    },
+    {
+      "path": "scripts/process.py",
+      "sha256": "cfcc0fc1d8308c1dced84b4f65092c8215cc2b9379e303b132ab95a03e088882"
+    },
+    {
+      "path": "security/eva04_iac_risks.json",
+      "sha256": "8778f2799ed44dc45c418e4c2c9cf988bb452a139c594df7499bf374bb565867"
+    },
+    {
+      "path": "terraform/alb.tf",
+      "sha256": "e84afb40e8dbedfce52d8f0babf23bb9385e71f4eedac7d11c4c55585edf0e81"
+    },
+    {
+      "path": "terraform/compute.tf",
+      "sha256": "cfd0808b6132a208d9e4d783aa1965c21e47b2a595719b436fb935d5f8dcc670"
+    },
+    {
+      "path": "terraform/database.tf",
+      "sha256": "aae2ba46d450b3befdbbea2ddedab73e5cc740e0a48f8c6f3b1f229d912a49f0"
+    },
+    {
+      "path": "terraform/providers.tf",
+      "sha256": "0f1f1aa0277f22986a5c80e22f92fab82c5a5f38052cc27ba931b17414eb4382"
+    },
+    {
+      "path": "terraform/security.tf",
+      "sha256": "fa963a709a8e9a27de939172f95072a29b82ab493aeaa314d0ab88a5b1e9d1e4"
+    },
+    {
+      "path": "terraform/variables.tf",
+      "sha256": "ea0d6d7313f319d5e78fba34a36bea78dd106aaf99171b95bfa12d25eb26a5f4"
+    },
+    {
+      "path": "tests/browser_eva04.py",
+      "sha256": "46ac0df6146d4117ca0e6d54c6fc3e318348fc1704b35f28fbfa1ac7a732b58d"
+    },
+    {
+      "path": "tests/test_eva04_integration.py",
+      "sha256": "799e0a48d3a49506482f0aaaeff8c628fb3e793504116bdbab1a1531a589661c"
+    },
+    {
+      "path": "tests/test_migrations.py",
+      "sha256": "923b8d4cb23eb55442afd9ed005d3449e1b0d35a1928e12cc8d3ed9fd4f2e2e1"
+    },
+    {
+      "path": "tests/test_privileges.py",
+      "sha256": "82564084b2393ec6176c3eb9d7875491becda09a21df33ca82d9a1ffc9e56614"
+    },
+    {
+      "path": "tests/test_review_security.py",
+      "sha256": "65cd7d7a0225c321c755fa396423baa0c2a1e49188446314eaba79deb98d8f3f"
+    },
+    {
+      "path": "tests/tls_eva04.py",
+      "sha256": "2460df40eb261167fbfea528d76a5cc869b095164f6ead8725dddf6061e3ca55"
+    }
+  ],
+  "limitations": [
+    "Modo real reservado hasta contratos oficiales",
+    "VPC Flow Logs pendiente por restricción IAM reportada; 6 omisiones heredadas revisadas, caducidad 2027-01-17",
+    "Sin aplicación Terraform ni despliegue AWS"
+  ]
+}

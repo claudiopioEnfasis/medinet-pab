@@ -49,6 +49,7 @@ export function checkAvailability({ room_id, patient_id, staff_ids, starts_at, e
 }
 
 export const API = {
+  config: () => request('/system/config'),
   login: body => request('/auth/login', { method: 'POST', body }),
   me: () => request('/auth/me'),
   rooms: () => request('/operating-rooms'),

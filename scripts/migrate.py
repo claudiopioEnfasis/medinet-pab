@@ -17,9 +17,9 @@ def migrate():
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     inspector = inspect(engine)
     tables = set(inspector.get_table_names())
-    expected = set(Base.metadata.tables) - {"audit_events"}
+    expected = set(Base.metadata.tables) - {"audit_events", "integration_outbox"}
     if "alembic_version" not in tables and (expected & tables):
-        if not expected.issubset(tables) or "audit_events" in tables:
+        if not expected.issubset(tables) or {"audit_events", "integration_outbox"} & tables:
             raise RuntimeError("Esquema v0.3 incompleto: migración automática bloqueada; restaura respaldo")
         for name in sorted(expected):
             table = Base.metadata.tables[name]

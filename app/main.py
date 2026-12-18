@@ -2,13 +2,17 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
 import os
+from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from sqlalchemy import or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 from pydantic import ValidationError
 
+from .audit import enqueue, finish
+from .config import integration_settings
+from .integrations import catalog, iam_login, require_local_catalog, validate_resources
 from .db import get_db
 from .locking import lock_keys
 from .models import AppUser, MedicalStaff, OperatingRoom, Patient, Surgery, audit_events
@@ -24,7 +28,8 @@ from .security import _secret, authenticate, current_user, make_token, require_r
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # En producción, migraciones Alembic se aplican antes de iniciar la API.
-    _secret()  # falla rápido si falta la clave de firma
+    if integration_settings().mode == "local":
+        _secret()  # solo la modalidad explícita EVA 3 firma localmente
     yield
 
 
@@ -37,6 +42,18 @@ app = FastAPI(
                  "Solo datos ficticios; IAM/PAC/MED simulados para evaluación."),
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def correlation(request: Request, call_next):
+    try:
+        identifier = UUID(request.headers.get("X-Correlation-ID", ""))
+    except ValueError:
+        identifier = uuid4()
+    request.state.correlation_id = identifier
+    response = await call_next(request)
+    response.headers["X-Correlation-ID"] = str(identifier)
+    return response
 
 
 def _get_or_404(db: Session, model: type, identifier: int, label: str):
@@ -125,12 +142,19 @@ def health_ready(db: Session = Depends(get_db)):
 
 @app.post("/auth/login", response_model=TokenOut, tags=["Autenticación"],
           responses={401: {"description": "Credenciales incorrectas o cuenta bloqueada"}})
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    user = authenticate(payload.username, payload.password, db)
-    if user is None:
-        raise HTTPException(status_code=401, detail="Credenciales incorrectas o cuenta bloqueada")
-    token, ttl = make_token(user)
-    return TokenOut(access_token=token, expires_in=ttl)
+def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    if integration_settings().mode == "local":
+        user = authenticate(payload.username, payload.password, db)
+        if user is None:
+            raise HTTPException(status_code=401, detail="Credenciales incorrectas o cuenta bloqueada")
+        token, ttl = make_token(user)
+        result = TokenOut(access_token=token, expires_in=ttl)
+    else:
+        result, user = iam_login(payload)
+    event = enqueue(db, user, "login.succeeded", f"user:{user.id}", request.state.correlation_id)
+    db.commit()
+    finish(db, event, response)
+    return result
 
 
 @app.get("/auth/me", response_model=UserOut, tags=["Autenticación"])
@@ -166,21 +190,27 @@ def update_room_status(room_id: int, payload: RoomStatusUpdate, db: Session = De
 
 @app.get("/patients", response_model=list[PatientOut], tags=["Datos de prueba"], dependencies=[Depends(current_user)])
 def list_patients(db: Session = Depends(get_db)):
+    if integration_settings().mode != "local":
+        return catalog("PAC")
     return db.scalars(select(Patient).order_by(Patient.id)).all()
 
 
 @app.post("/patients", response_model=PatientOut, status_code=201, tags=["Datos de prueba"], dependencies=[Depends(require_roles("admin"))])
 def create_patient(payload: PatientCreate, db: Session = Depends(get_db)):
+    require_local_catalog()
     return _insert_unique(db, Patient(**payload.model_dump()))
 
 
 @app.get("/medical-staff", response_model=list[MedicalStaffOut], tags=["Datos de prueba"], dependencies=[Depends(current_user)])
 def list_staff(db: Session = Depends(get_db)):
+    if integration_settings().mode != "local":
+        return catalog("MED")
     return db.scalars(select(MedicalStaff).order_by(MedicalStaff.id)).all()
 
 
 @app.post("/medical-staff", response_model=MedicalStaffOut, status_code=201, tags=["Datos de prueba"], dependencies=[Depends(require_roles("admin"))])
 def create_staff(payload: MedicalStaffCreate, db: Session = Depends(get_db)):
+    require_local_catalog()
     return _insert_unique(db, MedicalStaff(**payload.model_dump()))
 
 
@@ -211,10 +241,11 @@ def check_availability(
         interval = Interval(starts_at=starts_at, ends_at=ends_at)
     except ValidationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
-    room = _get_or_404(db, OperatingRoom, room_id, "quirófano")
-    _get_or_404(db, Patient, patient_id, "paciente")
     if len(set(staff_ids)) != len(staff_ids) or any(sid <= 0 for sid in staff_ids):
         raise HTTPException(422, detail="staff_ids debe contener identificadores positivos y distintos")
+    validate_resources(db, patient_id, staff_ids)
+    room = _get_or_404(db, OperatingRoom, room_id, "quirófano")
+    _get_or_404(db, Patient, patient_id, "paciente")
     members = db.scalars(select(MedicalStaff).where(MedicalStaff.id.in_(staff_ids))).all()
     if len(members) != len(staff_ids):
         raise HTTPException(404, detail="Algún integrante del equipo médico no existe")
@@ -226,8 +257,9 @@ def check_availability(
 
 @app.post("/surgeries", response_model=SurgeryOut, status_code=201, tags=["Cirugías"],
           responses={409: {"description": "Conflicto de quirófano, médico o paciente"}})
-def schedule_surgery(payload: SurgeryCreate, db: Session = Depends(get_db),
+def schedule_surgery(payload: SurgeryCreate, request: Request, response: Response, db: Session = Depends(get_db),
                      actor: AppUser = Depends(require_roles("admin", "coordinator"))):
+    validate_resources(db, payload.patient_id, payload.staff_ids)
     _advisory_locks(db, payload.room_id, payload.patient_id, payload.staff_ids)
     room = _get_or_404(db, OperatingRoom, payload.room_id, "quirófano")
     patient = _get_or_404(db, Patient, payload.patient_id, "paciente")
@@ -252,13 +284,15 @@ def schedule_surgery(payload: SurgeryCreate, db: Session = Depends(get_db),
     db.execute(audit_events.insert().inline().values(
         actor_id=actor.id, surgery_id=surgery.id, action="surgery.scheduled",
     ))
+    event = enqueue(db, actor, "surgery.scheduled", f"surgery:{surgery.id}", request.state.correlation_id)
     db.commit()
     db.refresh(surgery)
+    finish(db, event, response)
     return _surgery_response(surgery)
 
 
 @app.patch("/surgeries/{surgery_id}/status", response_model=SurgeryOut, tags=["Cirugías"])
-def change_surgery_status(surgery_id: int, payload: SurgeryStatusUpdate, db: Session = Depends(get_db),
+def change_surgery_status(surgery_id: int, payload: SurgeryStatusUpdate, request: Request, response: Response, db: Session = Depends(get_db),
                           actor: AppUser = Depends(require_roles("admin", "coordinator"))):
     surgery = db.scalar(select(Surgery).options(selectinload(Surgery.staff)).where(Surgery.id == surgery_id))
     if surgery is None:
@@ -299,9 +333,25 @@ def change_surgery_status(surgery_id: int, payload: SurgeryStatusUpdate, db: Ses
     db.execute(audit_events.insert().inline().values(
         actor_id=actor.id, surgery_id=surgery.id, action="surgery.status_changed",
     ))
+    event_type = {"cancelled": "surgery.cancelled", "completed": "surgery.completed"}.get(surgery.status, "surgery.status_changed")
+    event = enqueue(db, actor, event_type, f"surgery:{surgery.id}", request.state.correlation_id)
     db.commit()
+    finish(db, event, response)
     return _surgery_response(surgery)
 
+
+@app.get("/patients/{identifier}", response_model=PatientOut, tags=["Datos de prueba"], dependencies=[Depends(current_user)])
+def get_patient(identifier: int, db: Session = Depends(get_db)):
+    return catalog("PAC", identifier) if integration_settings().mode != "local" else _get_or_404(db, Patient, identifier, "paciente")
+
+
+@app.get("/medical-staff/{identifier}", response_model=MedicalStaffOut, tags=["Datos de prueba"], dependencies=[Depends(current_user)])
+def get_staff_member(identifier: int, db: Session = Depends(get_db)):
+    return catalog("MED", identifier) if integration_settings().mode != "local" else _get_or_404(db, MedicalStaff, identifier, "profesional")
+
+
+from .diagnostics import router as diagnostics_router
+app.include_router(diagnostics_router)
 
 # Respuestas documentadas para Swagger/OpenAPI; no altera códigos reales.
 from fastapi.openapi.utils import get_openapi

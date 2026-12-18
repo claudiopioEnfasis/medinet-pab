@@ -1,0 +1,99 @@
+{
+  "checked_at": "2026-12-18T21:48:02.611185+00:00",
+  "previous_review_correction": {
+    "bandit_actual_before_remediation": 49,
+    "note": "El resumen previo decía cero; la revisión final corrigió verificadores y evidencia."
+  },
+  "trivy_api": {
+    "image_id": "sha256:7a90de6dc00217940ca512cd3e89a5413c14f12f4be9dbe32735b5e685115554",
+    "vulnerabilities": {}
+  },
+  "trivy_web": {
+    "image_id": "sha256:28e55b7ba5201b53536d117fa095d6a18519bc1acf0320d3ed7714d85c3e4758",
+    "vulnerabilities": {}
+  },
+  "trivy_db": {
+    "image_id": "sha256:c9c7057152103cea2f9b45588e45a948d6ee6b394735641f8d7d3abe50a6a0a0",
+    "vulnerabilities": {}
+  },
+  "bandit_findings": 0,
+  "pip_audit_vulnerabilities": 0,
+  "npm_audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "terraform": {
+    "root": "Success! The configuration is valid.",
+    "acm": "Success! The configuration is valid."
+  },
+  "checkov": {
+    "summary": {
+      "passed": 90,
+      "failed": 1,
+      "skipped": 6,
+      "parsing_errors": 0,
+      "resource_count": 45,
+      "checkov_version": "3.4.6"
+    },
+    "review": {
+      "passed": 90,
+      "failed_raw": 1,
+      "open_reviewed_risks": [
+        [
+          "CKV2_AWS_11",
+          "aws_vpc.main"
+        ]
+      ],
+      "existing_reviewed_suppressions": [
+        [
+          "CKV2_AWS_28",
+          "aws_lb.main"
+        ],
+        [
+          "CKV_AWS_118",
+          "aws_db_instance.main"
+        ],
+        [
+          "CKV_AWS_260",
+          "aws_security_group.alb"
+        ],
+        [
+          "CKV_AWS_353",
+          "aws_db_instance.main"
+        ],
+        [
+          "CKV_AWS_382",
+          "aws_security_group.db"
+        ],
+        [
+          "CKV_AWS_91",
+          "aws_lb.main"
+        ]
+      ],
+      "risk_review_expires": "2027-01-17"
+    },
+    "unresolved": true
+  },
+  "tfsec": {
+    "passed": 28,
+    "existing_ignored": 24,
+    "high": 0,
+    "critical": 0
+  },
+  "actionlint_errors": false,
+  "shellcheck_errors": false,
+  "gitleaks": {
+    "publication_findings": 0,
+    "history_findings": 0,
+    "scope": "Exact staged Git blobs and complete available history"
+  },
+  "publication_audit": {
+    "files_reviewed": 162,
+    "private_files": 0,
+    "private_key_blocks": 0
+  }
+}

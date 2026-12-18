@@ -13,19 +13,18 @@ resource "aws_lb" "main" {
   drop_invalid_header_fields = true
   desync_mitigation_mode     = "defensive"
   idle_timeout               = 60
-  #checkov:skip=CKV_AWS_91:Access logs a S3 requieren bucket policy que AWS Academy restringe; ver docs/EVA03_PLAN.md.
-  #checkov:skip=CKV_AWS_92:Idem al anterior; Justificacion: docs/EVA03_PLAN.md seccion 4.
-  #checkov:skip=CKV2_AWS_28:WAFv2 no esta habilitado en el laboratorio de AWS Academy; Justificacion: docs/EVA03_PLAN.md seccion 4.
+  #checkov:skip=CKV_AWS_91:Restricción de bucket/política reportada por el equipo, no comprobada en esta revisión; riesgo y caducidad: docs/EVA04_REVISION_FINAL.md.
+  #checkov:skip=CKV2_AWS_28:WAF fuera del alcance y reportado no habilitado en el laboratorio; riesgo y caducidad: docs/EVA04_REVISION_FINAL.md.
   tags = { Name = "${local.name_prefix}-alb", Tier = "edge" }
 }
 # ---------------------------------------------------------------------------
-# Target groups HTTP (activos): frontend (Nginx) y backend (FastAPI).
-# Son el destino actual del listener; se conservan para reversión.
+# Target groups con direcciones históricas, ahora HTTPS: frontend (Nginx) y backend (FastAPI).
+# Se conservan las direcciones Terraform; cualquier reparto utiliza HTTPS.
 # ---------------------------------------------------------------------------
 resource "aws_lb_target_group" "frontend" {
   name                 = "${local.name_prefix}-tg-web"
-  port                 = 8080
-  protocol             = "HTTP"
+  port                 = 8443
+  protocol             = "HTTPS"
   vpc_id               = aws_vpc.main.id
   target_type          = "instance"
   deregistration_delay = 30
@@ -33,7 +32,7 @@ resource "aws_lb_target_group" "frontend" {
     enabled             = true
     path                = local.frontend_health_path
     port                = "traffic-port"
-    protocol            = "HTTP"
+    protocol            = "HTTPS"
     matcher             = "200"
     interval            = 15
     timeout             = 5
@@ -47,8 +46,8 @@ resource "aws_lb_target_group" "frontend" {
 }
 resource "aws_lb_target_group" "backend" {
   name                 = "${local.name_prefix}-tg-api"
-  port                 = 8000
-  protocol             = "HTTP"
+  port                 = 8444
+  protocol             = "HTTPS"
   vpc_id               = aws_vpc.main.id
   target_type          = "instance"
   deregistration_delay = 30
@@ -57,7 +56,7 @@ resource "aws_lb_target_group" "backend" {
     enabled             = true
     path                = local.backend_health_path
     port                = "traffic-port"
-    protocol            = "HTTP"
+    protocol            = "HTTPS"
     matcher             = "200"
     interval            = 15
     timeout             = 5
@@ -141,7 +140,6 @@ resource "aws_lb_listener" "https" {
   }
   tags = { Name = "${local.name_prefix}-listener-https" }
 }
-#checkov:skip=CKV_AWS_2:Este listener existe solo para redirigir a HTTPS; no sirve contenido en claro; Justificacion: docs/EVA03_PLAN.md seccion 4.
 resource "aws_lb_listener" "http_redirect" {
   load_balancer_arn = aws_lb.main.arn
   port              = 80
@@ -182,19 +180,19 @@ resource "aws_lb_listener_rule" "backend_health" {
   tags = { Name = "${local.name_prefix}-rule-backend-health" }
 }
 # ---------------------------------------------------------------------------
-# Registro de los nodos en los target groups HTTP y TLS
+# Registro de los nodos en los target groups HTTPS
 # ---------------------------------------------------------------------------
 resource "aws_lb_target_group_attachment" "frontend" {
   count            = var.instance_count
   target_group_arn = aws_lb_target_group.frontend.arn
   target_id        = aws_instance.app[count.index].id
-  port             = 8080
+  port             = 8443
 }
 resource "aws_lb_target_group_attachment" "backend" {
   count            = var.instance_count
   target_group_arn = aws_lb_target_group.backend.arn
   target_id        = aws_instance.app[count.index].id
-  port             = 8000
+  port             = 8444
 }
 resource "aws_lb_target_group_attachment" "frontend_tls" {
   count            = var.instance_count

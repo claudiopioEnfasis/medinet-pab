@@ -52,6 +52,10 @@ def provision(create=False):
         cursor.execute("REVOKE ALL ON SEQUENCE audit_events_id_seq FROM PUBLIC")
         cursor.execute(sql.SQL("REVOKE ALL ON SEQUENCE audit_events_id_seq FROM {}").format(role))
         cursor.execute(sql.SQL("GRANT USAGE ON SEQUENCE audit_events_id_seq TO {}").format(role))
+        cursor.execute("REVOKE ALL ON TABLE integration_outbox FROM PUBLIC")
+        cursor.execute(sql.SQL("REVOKE ALL ON integration_outbox FROM {}").format(role))
+        cursor.execute(sql.SQL("GRANT SELECT, INSERT ON integration_outbox TO {}").format(role))
+        cursor.execute(sql.SQL("GRANT UPDATE (delivered_at, attempts, last_error) ON integration_outbox TO {}").format(role))
         cursor.close()
     print("Permisos runtime aplicados; credenciales ocultas")
 

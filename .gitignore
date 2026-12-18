@@ -65,3 +65,6 @@ crash.log
 
 # Conservar únicamente la plantilla revisada sin valores secretos
 !.env.example
+
+# Secretos y estado privado de la demostración EVA 4
+.eva04/

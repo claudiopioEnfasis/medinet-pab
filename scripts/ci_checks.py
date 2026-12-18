@@ -11,6 +11,9 @@ CRITICAL_TESTS = {
     "test_parallel_start_shared_resource", "test_parallel_status_same_surgery",
     "test_parallel_failed_logins_cannot_bypass_lock", "test_migrations_and_runtime_least_privilege",
     "test_seed_complete_demo_and_four_states",
+    "test_iac_gate_rejects_security_regressions", "test_publication_rejects_private_files",
+    "test_iam_http_login_and_rs256", "test_eva04_postgres_http_complete_flow",
+    "test_eva04_aud_failure_retry_and_no_duplicates", "test_provider_unavailable_fails_closed",
 }
 
 

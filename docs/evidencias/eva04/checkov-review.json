@@ -1,0 +1,37 @@
+{
+  "passed": 90,
+  "failed_raw": 1,
+  "open_reviewed_risks": [
+    [
+      "CKV2_AWS_11",
+      "aws_vpc.main"
+    ]
+  ],
+  "existing_reviewed_suppressions": [
+    [
+      "CKV2_AWS_28",
+      "aws_lb.main"
+    ],
+    [
+      "CKV_AWS_118",
+      "aws_db_instance.main"
+    ],
+    [
+      "CKV_AWS_260",
+      "aws_security_group.alb"
+    ],
+    [
+      "CKV_AWS_353",
+      "aws_db_instance.main"
+    ],
+    [
+      "CKV_AWS_382",
+      "aws_security_group.db"
+    ],
+    [
+      "CKV_AWS_91",
+      "aws_lb.main"
+    ]
+  ],
+  "risk_review_expires": "2027-01-17"
+}

@@ -77,6 +77,8 @@ def test_migrations_and_runtime_least_privilege(monkeypatch):
             "UPDATE audit_events SET action='surgery.scheduled'",
             "DELETE FROM audit_events",
             "TRUNCATE audit_events",
+            "DELETE FROM integration_outbox",
+            "UPDATE integration_outbox SET payload='{}'",
         ):
             with pytest.raises(DBAPIError) as caught:
                 with runtime.begin() as conn:

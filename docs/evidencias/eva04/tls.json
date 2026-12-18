@@ -1,0 +1,10 @@
+{
+  "uid": 10001,
+  "groups": [
+    101,
+    10001
+  ],
+  "key_permissions": "0440 root:101",
+  "https_trusted_certificate": true,
+  "untrusted_certificate_rejected": true
+}

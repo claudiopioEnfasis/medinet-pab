@@ -13,11 +13,17 @@ on:
     paths:
       - "terraform/**"
       - ".github/workflows/iac-security.yml"
+      - "security/eva04_iac_risks.json"
+      - "scripts/check_iac_report.py"
+      - "docs/EVA04_REVISION_FINAL.md"
   pull_request:
     branches: [main]
     paths:
       - "terraform/**"
       - ".github/workflows/iac-security.yml"
+      - "security/eva04_iac_risks.json"
+      - "scripts/check_iac_report.py"
+      - "docs/EVA04_REVISION_FINAL.md"
   workflow_dispatch:
 
 permissions:
@@ -83,7 +89,7 @@ jobs:
           terraform validate -no-color
 
   checkov:
-    name: Checkov (gate HIGH, SARIF)
+    name: Checkov (gate completo + riesgos revisados, SARIF)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -106,16 +112,24 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p reports
+          set +e
           checkov --directory terraform --framework terraform \
-            --output cli --output sarif \
-            --output-file-path console,reports/checkov-terraform.sarif \
-            --hard-fail-on HIGH --compact
+            --output json --output sarif --output-file-path reports/checkov --compact
+          checkov_exit=$?
+          set -e
+          if [ "$checkov_exit" -ne 0 ] && [ "$checkov_exit" -ne 1 ]; then
+            exit "$checkov_exit"
+          fi
+          python scripts/check_iac_report.py reports/checkov/results_json.json \
+            --summary reports/checkov-review.json
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: checkov-sarif
-          path: reports/checkov-terraform.sarif
+          path: |
+            reports/checkov/*
+            reports/checkov-review.json
           if-no-files-found: warn
           retention-days: 14
 

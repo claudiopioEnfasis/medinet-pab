@@ -87,14 +87,27 @@ resource "aws_launch_template" "app" {
   tags = { Name = "${local.name_prefix}-lt" }
 }
 
-# IMDSv2 obligatorio (http_tokens = required) y disco raiz gp3 cifrado estan
-# definidos en aws_launch_template.app; tfsec evalua la instancia de forma
-# aislada y no correlaciona el launch template asociado.
-# Justificacion y referencia: docs/EVA03_PLAN.md seccion 4.
-#tfsec:ignore:AVD-AWS-0028
-#tfsec:ignore:AVD-AWS-0131
 resource "aws_instance" "app" {
   count = var.instance_count
+
+  # Explícitos también en la instancia: coinciden con el launch template y
+  # permiten verificar los controles sin depender de correlación del escáner.
+  ebs_optimized        = true
+  monitoring           = true
+  iam_instance_profile = data.aws_iam_instance_profile.lab.name
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  root_block_device {
+    volume_size           = var.root_volume_size_gb
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
 
   # Distribución round-robin: con instance_count >= 2 cada AZ recibe un nodo.
   subnet_id = aws_subnet.private[count.index % var.availability_zone_count].id
@@ -108,7 +121,7 @@ resource "aws_instance" "app" {
 
   launch_template {
     id      = aws_launch_template.app.id
-    version = "$Latest"
+    version = aws_launch_template.app.latest_version
   }
 
   # Todos los nodos se aprovisionan igual; solo el primero aplica migraciones.
