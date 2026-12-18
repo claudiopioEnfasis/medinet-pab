@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-18T21:48:02.623215+00:00",
+  "checked_at": "2026-12-18T22:02:18.839759+00:00",
   "branch": "eva04",
   "base_sha": "dea1fea689663025856cb079e638263e67bd5697",
-  "git_state": "Preparado para commit/publicación exclusiva eva04; resultados remotos se registran en GitHub Actions.",
+  "git_state": "Implementación fc8b6d7 publicada en eva04 con CI/IaC aprobados; actualización de evidencia documental",
   "preserved_eva03": "dea1fea689663025856cb079e638263e67bd5697",
   "original_main": "bbba2377b97706294a3e16d422478259ed4af051",
   "pytest": {
@@ -14,7 +14,7 @@
   },
   "integrations": {
     "mode": "mock",
-    "checked_at": "2026-12-18T21:11:57.241883+00:00",
+    "checked_at": "2026-12-18T22:02:19.449683+00:00",
     "services": {
       "IAM": {
         "status": "connected",
@@ -38,7 +38,7 @@
       }
     }
   },
-  "final_login_aud_receipt": "e65d3f92-135a-4d56-8321-441c3619d390",
+  "final_login_aud_receipt": "e33d09e8-e9ff-4f23-bbab-acc28581fa7d",
   "original_local_readiness": {
     "3000": 200,
     "8000": 200
@@ -46,12 +46,12 @@
   "containers": [
     {
       "name": "medinet-pab-eva04-api-1",
-      "id": "f2e322a6df7196151bbdb4cb898bf3cf40219a2974c941554b19ed75d5bf89ef",
-      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "id": "fcf90803f18a3c66385c120835f2e6c44abab4262dfb8376c4545aa762358ba0",
+      "image": "sha256:63eaf7980d09c5cdcd972841fdd1d708591e4d018dd780a9bbe77005d00300f2",
       "user": "appuser",
       "state": "running",
       "health": "healthy",
-      "started_at": "2026-12-18T21:09:53.430824167Z"
+      "started_at": "2026-12-18T21:52:45.19159127Z"
     },
     {
       "name": "medinet-pab-eva04-web-1",
@@ -73,48 +73,48 @@
     },
     {
       "name": "medinet-pab-eva04-mock-iam-1",
-      "id": "d9b78fd75e65640bb0aef7f9fb6d378bb624ef651acfaf368302fa7f2abb3fba",
-      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "id": "e4444768156dceedcd0a8ffae05fe076bcf26d53039ceb0c2e921d3b7ad33fac",
+      "image": "sha256:63eaf7980d09c5cdcd972841fdd1d708591e4d018dd780a9bbe77005d00300f2",
       "user": "appuser",
       "state": "running",
       "health": "healthy",
-      "started_at": "2026-12-18T21:09:45.483920716Z"
+      "started_at": "2026-12-18T21:52:28.772240613Z"
     },
     {
       "name": "medinet-pab-eva04-mock-pac-1",
-      "id": "55e2116cecbc40c34ab233e68afbdf740ee6c390b785bb33ffd1073329760392",
-      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "id": "d29e5e8c22539e9d623cf7fa4daef5122404b9e7b58d095d90c47b3c65bc90c6",
+      "image": "sha256:63eaf7980d09c5cdcd972841fdd1d708591e4d018dd780a9bbe77005d00300f2",
       "user": "appuser",
       "state": "running",
       "health": "healthy",
-      "started_at": "2026-12-18T21:09:44.634872099Z"
+      "started_at": "2026-12-18T21:52:27.689550861Z"
     },
     {
       "name": "medinet-pab-eva04-mock-med-1",
-      "id": "1aae50961599230963b83c0ea16fa8bd6c88ad6b124f304782bf95b9b38c8019",
-      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "id": "751da780f57d84855004ddbbea2085bbf580c997861c0604b480369a4e5a9737",
+      "image": "sha256:63eaf7980d09c5cdcd972841fdd1d708591e4d018dd780a9bbe77005d00300f2",
       "user": "appuser",
       "state": "running",
       "health": "healthy",
-      "started_at": "2026-12-18T21:09:44.29290066Z"
+      "started_at": "2026-12-18T21:52:28.038769924Z"
     },
     {
       "name": "medinet-pab-eva04-mock-aud-1",
-      "id": "723156cc6ddfe9a61569ea1ed65460a9a7a5f83bc502c99b79dcdf7ded781041",
-      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "id": "e045ca2d3c8dd5e733d3af24b78e878c80ebadaf06984c1d872e9828f0e4cd68",
+      "image": "sha256:63eaf7980d09c5cdcd972841fdd1d708591e4d018dd780a9bbe77005d00300f2",
       "user": "appuser",
       "state": "running",
       "health": "healthy",
-      "started_at": "2026-12-18T21:09:45.032650706Z"
+      "started_at": "2026-12-18T21:52:28.374000974Z"
     },
     {
       "name": "medinet-pab-eva04-audit-worker-1",
-      "id": "eaf577db90c4afb45b32e3f98adb449b8240a60166eabfdc274f65a0d335deb6",
-      "image": "sha256:b5da89bea3dd08ace1c9f08d734c3582c97a85928d2666ba12c7ca8ab5199a8d",
+      "id": "7c371327ff0f5d1a3c92835240e40f57ec6505da35297f527b49835bf07b660a",
+      "image": "sha256:63eaf7980d09c5cdcd972841fdd1d708591e4d018dd780a9bbe77005d00300f2",
       "user": "appuser",
       "state": "running",
-      "health": null,
-      "started_at": "2026-12-18T21:09:52.056587854Z"
+      "health": "healthy",
+      "started_at": "2026-12-18T21:52:36.664457626Z"
     },
     {
       "name": "medinet-pab-api-1",
@@ -231,15 +231,15 @@
     },
     {
       "path": "docs/EVA04_INTEGRACION.md",
-      "sha256": "0f815a37c5db2b65bed3946db80e25d80ad7b88cc5170e4e478ba7adaeb49f8e"
+      "sha256": "cb5e35e71697bf5cbe3e6d44ab18699dc346fd3e70be2c244b7d9191a581dfe1"
     },
     {
       "path": "docs/EVA04_RESULTADOS_PRUEBAS.md",
-      "sha256": "041c363a27f7d5d55e499830daf1540f3dd26fe89697b96cf146fe1661f3e9cd"
+      "sha256": "6e66e9756b32a235a18181ae054bb8609abc6fba901942b12bf48945a57b9ce4"
     },
     {
       "path": "docs/EVA04_REVISION_FINAL.md",
-      "sha256": "891f88ac9aa31f6e81131da262165caf5f44d553baa998075e3ca72b6c794ecc"
+      "sha256": "599457cea4979f588613e8ea05a4d7f6371b03a774c14db3050071d14056ce87"
     },
     {
       "path": "frontend/Dockerfile",
@@ -411,5 +411,8 @@
     "VPC Flow Logs pendiente por restricción IAM reportada; 6 omisiones heredadas revisadas, caducidad 2027-01-17",
     "Sin aplicación Terraform ni despliegue AWS"
   ],
-  "worker_health": "healthy"
+  "worker_health": "healthy",
+  "implementation_commit": "fc8b6d700db40b32466f54c684f98575a297e258",
+  "remote_main_before": "dea1fea689663025856cb079e638263e67bd5697",
+  "remote_main_after": "dea1fea689663025856cb079e638263e67bd5697"
 }

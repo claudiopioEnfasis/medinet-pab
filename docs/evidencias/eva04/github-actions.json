@@ -1,0 +1,119 @@
+{
+  "verified_at": "2026-12-18T22:01:26.354135+00:00",
+  "implementation_commit": "fc8b6d700db40b32466f54c684f98575a297e258",
+  "branch_url": "https://github.com/claudiopioEnfasis/medinet-pab/tree/eva04",
+  "commit_url": "https://github.com/claudiopioEnfasis/medinet-pab/commit/fc8b6d700db40b32466f54c684f98575a297e258",
+  "runs": [
+    {
+      "id": 50396340398,
+      "name": "MediNet PAB - CI",
+      "head_branch": "eva04",
+      "head_sha": "fc8b6d700db40b32466f54c684f98575a297e258",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398",
+      "created_at": "2026-12-18T21:54:35Z",
+      "updated_at": "2026-12-18T21:58:35Z",
+      "jobs": [
+        {
+          "id": 155487196938,
+          "name": "Security Scan Python + validación YAML",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398/job/155487196938"
+        },
+        {
+          "id": 155487197344,
+          "name": "Test FastAPI + PostgreSQL (sin omisiones)",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398/job/155487197344"
+        },
+        {
+          "id": 155487197356,
+          "name": "Build React + Security Scan npm",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398/job/155487197356"
+        },
+        {
+          "id": 155487197447,
+          "name": "EVA 4 — REST Docker + persistencia PostgreSQL/AUD",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398/job/155487197447"
+        },
+        {
+          "id": 155487197493,
+          "name": "Security Scan secretos (historial y árbol actual)",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398/job/155487197493"
+        },
+        {
+          "id": 155488472021,
+          "name": "Build Docker + Security Scan Trivy",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398/job/155488472021"
+        },
+        {
+          "id": 155489367471,
+          "name": "Publicar imágenes versionadas en GHCR",
+          "status": "completed",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398/job/155489367471"
+        }
+      ]
+    },
+    {
+      "id": 50396339955,
+      "name": "MediNet PAB - IaC Security",
+      "head_branch": "eva04",
+      "head_sha": "fc8b6d700db40b32466f54c684f98575a297e258",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396339955",
+      "created_at": "2026-12-18T21:54:35Z",
+      "updated_at": "2026-12-18T21:55:05Z",
+      "jobs": [
+        {
+          "id": 155487194387,
+          "name": "Terraform fmt + validate (sin credenciales)",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396339955/job/155487194387"
+        },
+        {
+          "id": 155487194796,
+          "name": "Checkov (gate completo + riesgos revisados, SARIF)",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396339955/job/155487194796"
+        },
+        {
+          "id": 155487194867,
+          "name": "tfsec (gate HIGH/CRITICAL)",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396339955/job/155487194867"
+        }
+      ]
+    }
+  ],
+  "main_before": "dea1fea689663025856cb079e638263e67bd5697",
+  "main_after": "dea1fea689663025856cb079e638263e67bd5697",
+  "pytest": {
+    "passed": 122,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "superseded_failed_ci": {
+    "url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50395450719",
+    "commit": "e5cdbebb2405b97bb605cb4161c9eb58bcf8aa4a",
+    "cause": "Docker Compose del runner exigía healthcheck del worker con --wait; corregido con heartbeat real."
+  },
+  "cloud_deployment_executed": false,
+  "ghcr_publication_executed": false
+}

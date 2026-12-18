@@ -1,6 +1,6 @@
 # Resultados comprobados — EVA 4
 
-Fecha: **18-12-2026, America/Santiago**. Base de código `dea1fea689663025856cb079e638263e67bd5697`; cambios de EVA 4 en rama local `eva04`. No se ejecutaron pruebas de escritura en AWS ni en la instalación original. Este informe describe verificaciones locales, no una ejecución de GitHub Actions de estos cambios.
+Fecha: **18-12-2026, America/Santiago**. Base de código `dea1fea689663025856cb079e638263e67bd5697`; cambios de EVA 4 en rama local `eva04`. No se ejecutaron pruebas de escritura en AWS ni en la instalación original. Este informe incluye verificaciones locales y GitHub Actions sobre la implementación `fc8b6d7`.
 
 ## Suite completa
 
@@ -75,8 +75,19 @@ Un intento local inicial de pip-audit por requirements no pudo crear un virtuale
 ## Límites y pendientes
 
 - `real` está reservado y falla explícitamente hasta confirmar contratos oficiales. No se verificaron integraciones con los servicios oficiales de otros grupos.
-- Falta ejecutar el CI remoto del commit que contenga estos cambios; no se hizo push, merge, publicación GHCR ni modificación AWS.
+- CI e IaC remotos aprobados para `fc8b6d7`; publicación exclusiva en `eva04`. No se hizo merge a main, publicación GHCR ni modificación AWS.
 - Resolver VPC Flow Logs con un rol/destino autorizado por el laboratorio y revisar los seis riesgos heredados antes de producción; revisión vigente hasta 17-01-2027.
 - La demo usa HTTP en loopback/red interna y un secreto compartido de servicio. No implementa IAM corporativo completo, revocación, rotación automática, retención o entrega exactamente una vez.
 - El entorno local tiene espacio limitado; se retiraron únicamente las cachés de providers descargadas durante la validación. Los lockfiles y todos los volúmenes existentes permanecen conservados.
 - El sistema anterior sigue ejecutándose en 3000/8000; sus `.env`, `.env.runtime` y volumen PostgreSQL no se modificaron. No se verificó el estado remoto actual de HTTPS/AWS ni se presenta como aprobado.
+
+
+## Verificación remota conservada
+
+Implementación verificada: [`fc8b6d7`](https://github.com/claudiopioEnfasis/medinet-pab/commit/fc8b6d700db40b32466f54c684f98575a297e258).
+
+- [CI completo aprobado](https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398): 122 pruebas PostgreSQL sin omisiones, compilación React, Bandit/pip-audit/npm audit, auditoría del índice, Gitleaks de árbol/historial, flujo Docker, resiliencia, TLS y Trivy. Las tres imágenes reportan cero vulnerabilidades de todas las severidades. La publicación GHCR fue omitida por ejecutarse en eva04.
+- [IaC aprobado](https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396339955): Terraform principal/ACM, tfsec y gate Checkov. El reporte original conserva 90 aprobados, 1 riesgo Flow Logs abierto y 6 omisiones heredadas revisadas.
+- Main permaneció en `dea1fea689663025856cb079e638263e67bd5697` antes y después del push. No se ejecutó despliegue AWS.
+
+Resumen permanente: [github-actions.json](evidencias/eva04/github-actions.json), [JUnit remoto](evidencias/eva04/pytest-github.xml), [flujo REST remoto](evidencias/eva04/github-docker-smoke.json), [resiliencia remota](evidencias/eva04/github-resilience.json) y [TLS remoto](evidencias/eva04/github-tls.json). Los artefactos completos descargados están en reports/eva04/github-fc8b6d7/. Esta actualización de documentación incorpora resultados de la implementación ya validada y se vuelve a verificar en Actions al publicarse.

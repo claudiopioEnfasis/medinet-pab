@@ -4,7 +4,7 @@
 
 Grupo 7, Desarrollo Seguro. Preparación de una demostración de integración sobre EVA 3, sin funcionalidades clínicas nuevas.
 
-Base remota examinada: `dea1fea689663025856cb079e638263e67bd5697` (`main`, 15-12-2026). La copia local inicialmente estaba en `bbba237`; se actualizó exclusivamente la rama de trabajo `eva04`. La rama local `eva03-base-eva04` conserva la base remota y `main` local conserva su referencia anterior. No se hizo push, merge ni despliegue AWS. El adjunto inicial y el segundo adjunto contienen la misma solicitud.
+Base remota examinada: `dea1fea689663025856cb079e638263e67bd5697` (`main`, 15-12-2026). La copia local inicialmente estaba en `bbba237`; se actualizó exclusivamente la rama de trabajo `eva04`. La rama local `eva03-base-eva04` conserva la base remota y `main` local conserva su referencia anterior. La implementación se publicó exclusivamente en `eva04`; no se hizo merge a main ni despliegue AWS. El adjunto inicial y el segundo adjunto contienen la misma solicitud.
 
 Arquitectura existente: React 19/Vite, Nginx sin root y límite de login por IP; JWT local HS256, Argon2id y bloqueo por cuenta; FastAPI, Pydantic, SQLAlchemy; PostgreSQL 17, Alembic, bloqueos transaccionales por recurso y comprobación triple de solapamientos. EVA 3 incluye auditoría local `audit_events` con permiso runtime de inserción solamente; se conserva. Terraform describe infraestructura Multi-AZ, RDS, ALB y TLS; las composiciones anteriores y el workflow CD se conservan sin modificaciones. La revisión final endurece el código Terraform y su gate IaC, sin aplicar los cambios a AWS; véase EVA04_REVISION_FINAL.md. Su presencia en Git no acredita que esa infraestructura esté desplegada o saludable actualmente.
 
@@ -91,4 +91,7 @@ La suite Pytest completa incorpora procesos HTTP de los cuatro mocks y PostgreSQ
 
 Se corrigieron dependencias de desarrollo detectadas por SCA: Vite 7.3.8, semver transitivo 6.3.2 y filelock 4.3.0 para las herramientas Python. No se relajaron gates ni se agregaron exclusiones de seguridad.
 
-Pendientes: contratos oficiales y adaptación del modo `real`, validación remota del CI sobre un commit autorizado, resolución de VPC Flow Logs y revisión de seis riesgos heredados con el administrador del laboratorio y cualquier despliegue AWS. No se implementaron infraestructura cloud adicional, API Gateway/WAF, escalado ni pruebas masivas.
+Pendientes: contratos oficiales y adaptación del modo `real`, resolución de VPC Flow Logs y revisión de seis riesgos heredados con el administrador del laboratorio y cualquier despliegue AWS. No se implementaron infraestructura cloud adicional, API Gateway/WAF, escalado ni pruebas masivas.
+
+
+Verificación remota de implementación y enlaces permanentes: [resultados de pruebas](EVA04_RESULTADOS_PRUEBAS.md#verificación-remota-conservada).

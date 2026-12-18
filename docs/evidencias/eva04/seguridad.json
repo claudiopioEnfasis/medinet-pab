@@ -92,9 +92,33 @@
     "scope": "Exact staged Git blobs and complete available history"
   },
   "publication_audit": {
-    "files_reviewed": 162,
+    "files_reviewed": 167,
     "private_files": 0,
-    "private_key_blocks": 0
+    "private_key_blocks": 0,
+    "implementation_files_reviewed": 162
   },
-  "worker_readiness": "Heartbeat health check passed with compose --wait"
+  "worker_readiness": "Heartbeat health check passed with compose --wait",
+  "github_validation": {
+    "implementation_commit": "fc8b6d700db40b32466f54c684f98575a297e258",
+    "ci_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396340398",
+    "iac_url": "https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50396339955",
+    "conclusion": "success"
+  },
+  "github_images": [
+    {
+      "service": "web",
+      "image_id": "sha256:5b8456726453947d1d83bcc2a3a03b58437676f2a0861828c8d3fc2ca88d9e88",
+      "vulnerabilities": {}
+    },
+    {
+      "service": "db",
+      "image_id": "sha256:5d307273ced25c9b9863fdb90f40ae2def219bf95360adb5ef699e9ce257bbd5",
+      "vulnerabilities": {}
+    },
+    {
+      "service": "api",
+      "image_id": "sha256:bf6c7bd7d3d45f0133d681f644a1dc6230d6fcafabde2370d1cf825bd6314ca3",
+      "vulnerabilities": {}
+    }
+  ]
 }

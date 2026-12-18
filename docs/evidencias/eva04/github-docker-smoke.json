@@ -1,0 +1,74 @@
+{
+  "checked_at": "2026-12-18T21:55:34.285718+00:00",
+  "url": "http://127.0.0.1:3404",
+  "checks": {
+    "login_admin": true,
+    "schedule": true,
+    "conflict_rejected": true,
+    "transitions": true,
+    "cancellation": true,
+    "unknown_resources_rejected": true,
+    "aud_received": true,
+    "login_viewer": true,
+    "login_coordinator": true,
+    "rbac": true,
+    "postgresql_persistence": true
+  },
+  "integrations": {
+    "mode": "mock",
+    "checked_at": "2026-12-18T21:55:34.505898+00:00",
+    "services": {
+      "IAM": {
+        "status": "connected",
+        "label": "MOCK"
+      },
+      "PAC": {
+        "status": "connected",
+        "label": "MOCK"
+      },
+      "MED": {
+        "status": "connected",
+        "label": "MOCK"
+      },
+      "AUD": {
+        "status": "connected",
+        "label": "MOCK"
+      },
+      "PostgreSQL": {
+        "status": "connected",
+        "label": "REAL"
+      }
+    }
+  },
+  "catalog_counts": {
+    "PAC": 15,
+    "MED": 10
+  },
+  "surgery": {
+    "id": 1,
+    "room_id": 5,
+    "patient_id": 600001,
+    "staff_ids": [
+      800001
+    ],
+    "procedure": "EVA04 · Procedimiento FICTICIO verificable",
+    "urgency": "elective",
+    "status": "scheduled",
+    "starts_at": "2097-02-06T08:05:00Z",
+    "ends_at": "2097-02-06T08:35:00Z"
+  },
+  "final_status": "completed",
+  "audit_receipt": {
+    "event_id": "0785346a-0d21-42cb-ae14-1b0ee3505557",
+    "timestamp": "2026-12-18T21:55:34.626363Z",
+    "module": "PAB",
+    "user": "mock_admin",
+    "event_type": "surgery.scheduled",
+    "resource_id": "surgery:1",
+    "correlation_id": "ebca8343-d61d-495b-af69-757dcc1c2ee6"
+  },
+  "postgresql_record": {
+    "id": 1,
+    "status": "completed"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-18T21:55:36.379277+00:00",
+  "checks": {
+    "pac_unavailable_no_bypass": true,
+    "med_unavailable_no_bypass": true,
+    "iam_unavailable_no_bypass": true,
+    "aud_down_surgery_persisted_event_pending": true,
+    "automatic_retry": true,
+    "aud_persistence_after_restart": true,
+    "no_duplicate_events": true
+  },
+  "event_id": "ed8ad434-6508-4683-bf83-4e237a88f581",
+  "surgery_id": 3,
+  "attempts": 3
+}

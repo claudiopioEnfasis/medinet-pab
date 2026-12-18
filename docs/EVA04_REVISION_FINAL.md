@@ -65,7 +65,7 @@ Las verificaciones de publicación usan el índice Git exacto. Se bloquean archi
 
 La autorización abarca solo commit y push de `eva04` si la revisión es satisfactoria. No se modifica main ni se hace merge. El workflow de CD queda limitado a main; los jobs de publicación GHCR también requieren main. La revisión IaC mantiene raw JSON/SARIF y un resumen separado de riesgos.
 
-Al comenzar esta revisión, el conector GitHub solo permitía lectura y gh auth status indicó token local inválido. La autenticación local fue restablecida y se comprobó permiso de escritura en el repositorio; no se pidieron tokens por chat. Las URL de commit y ejecuciones solo se registrarán cuando existan; una URL predecible no constituye evidencia de publicación o éxito del pipeline.
+Al comenzar esta revisión, el conector GitHub solo permitía lectura y gh auth status indicó token local inválido. La autenticación local fue restablecida y se comprobó permiso de escritura en el repositorio; no se pidieron tokens por chat. Se verificaron las ejecuciones del commit fc8b6d7 y se conservaron sus URL y resultados descargados en docs/evidencias/eva04/github-actions.json; no se presentan URL predecibles como prueba de éxito.
 
 ## Fuentes técnicas
 
@@ -80,4 +80,4 @@ Implementación publicada en [`e5cdbeb`](https://github.com/claudiopioEnfasis/me
 
 Se agregó un latido real al finalizar cada ciclo del worker con acceso PostgreSQL. Su health check exige un latido reciente; no basta con que exista el proceso y no se retiró --wait. El TTL de 150 segundos contempla un lote máximo de 20 envíos con timeout de 5 segundos. Un AUD caído mantiene eventos pendientes; la salud del worker solo verifica progreso, no recepción en AUD. El arranque local con --wait y la salud real del worker volvieron a comprobarse.
 
-Las ejecuciones siguientes se verificarán por SHA; el resumen final descargado de GitHub se conserva además en reports/eva04/github-actions-final.json. La ejecución fallida se conserva como evidencia y no se presenta como aprobada. No se modificaron main, permisos AWS ni infraestructura.
+La ejecución corregida fc8b6d7 pasó el CI completo (50396340398) y IaC (50396339955), comprobados por SHA. El resumen descargado se conserva en docs/evidencias/eva04/github-actions.json y además en reports/eva04/github-actions-final.json. La ejecución fallida se conserva como evidencia y no se presenta como aprobada. No se modificaron main, permisos AWS ni infraestructura.

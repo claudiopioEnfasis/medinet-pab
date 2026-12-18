@@ -1,4 +1,5 @@
 {
+  "base": "dea1fea689663025856cb079e638263e67bd5697",
   "modified": [
     ".dockerignore",
     ".env.example",
@@ -52,7 +53,12 @@
     "docs/evidencias/eva04/cirugia-finalizada-aud.png",
     "docs/evidencias/eva04/dashboard-integraciones.png",
     "docs/evidencias/eva04/docker-smoke.json",
+    "docs/evidencias/eva04/github-actions.json",
+    "docs/evidencias/eva04/github-docker-smoke.json",
+    "docs/evidencias/eva04/github-resilience.json",
+    "docs/evidencias/eva04/github-tls.json",
     "docs/evidencias/eva04/panel-mobile.png",
+    "docs/evidencias/eva04/pytest-github.xml",
     "docs/evidencias/eva04/pytest.xml",
     "docs/evidencias/eva04/resilience.json",
     "docs/evidencias/eva04/seguridad.json",
