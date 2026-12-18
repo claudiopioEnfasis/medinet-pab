@@ -10,7 +10,7 @@
     "skipped": 0,
     "failed": 0,
     "errors": 0,
-    "seconds": 110.72
+    "seconds": 59.89
   },
   "integrations": {
     "mode": "mock",
@@ -219,7 +219,7 @@
     },
     {
       "path": "compose.eva04.yaml",
-      "sha256": "d09d5b2e032204c69e9a1e616cc6940713be1131ee6187ba8f7b627868ee16b6"
+      "sha256": "c0ee9f2c359bacf6f476ec4b1edcd7b07db82f9c7c777012dbef5bd2378e4253"
     },
     {
       "path": "docs/EVA04_CONTRATOS_API.md",
@@ -231,15 +231,15 @@
     },
     {
       "path": "docs/EVA04_INTEGRACION.md",
-      "sha256": "c829ca5f7a3e5265de6b2206846dadf38aa63e1d2e9350ca2c4a2c0509e5a3ec"
+      "sha256": "0f815a37c5db2b65bed3946db80e25d80ad7b88cc5170e4e478ba7adaeb49f8e"
     },
     {
       "path": "docs/EVA04_RESULTADOS_PRUEBAS.md",
-      "sha256": "3717c0b0d8d48d83db302dca9a6797d7e539a1153920b263356cd412c79607e8"
+      "sha256": "041c363a27f7d5d55e499830daf1540f3dd26fe89697b96cf146fe1661f3e9cd"
     },
     {
       "path": "docs/EVA04_REVISION_FINAL.md",
-      "sha256": "0bf6328f4032335ce496135d79e22c5a9c51642dceec13e6aa00ac7c3d127e3a"
+      "sha256": "891f88ac9aa31f6e81131da262165caf5f44d553baa998075e3ca72b6c794ecc"
     },
     {
       "path": "frontend/Dockerfile",
@@ -311,7 +311,7 @@
     },
     {
       "path": "scripts/audit_worker.py",
-      "sha256": "199165aefdf0b18b06ca23d02cf4e30234de5d0207bd206522e17a585fac1e52"
+      "sha256": "7e588e9b62cd1cf743746f2990ec5ea9de93a23c6fbf9572d616d5d8a114fbed"
     },
     {
       "path": "scripts/check_iac_report.py",
@@ -410,5 +410,6 @@
     "Modo real reservado hasta contratos oficiales",
     "VPC Flow Logs pendiente por restricción IAM reportada; 6 omisiones heredadas revisadas, caducidad 2027-01-17",
     "Sin aplicación Terraform ni despliegue AWS"
-  ]
+  ],
+  "worker_health": "healthy"
 }

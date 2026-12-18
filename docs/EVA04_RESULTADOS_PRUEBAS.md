@@ -10,7 +10,7 @@ Comando ejecutado:
 .venv/bin/python -m scripts.eva04_test
 ```
 
-Resultado final: **122 passed, 0 fallos, 0 errores, 0 omitidos; 110,72 segundos**. Incluye 80 pruebas de EVA 3, 23 casos de integración y 19 casos de revisión de seguridad/publicación. El gate `scripts.ci_checks tests` verificó los casos críticos y rechazará suites incompletas. Alembic migró a `0003` y `alembic check` pasó antes y después de la suite.
+Resultado final: **122 passed, 0 fallos, 0 errores, 0 omitidos; 59,89 segundos**. Incluye 80 pruebas de EVA 3, 23 casos de integración y 19 casos de revisión de seguridad/publicación. El gate `scripts.ci_checks tests` verificó los casos críticos y rechazará suites incompletas. Alembic migró a `0003` y `alembic check` pasó antes y después de la suite.
 
 Se usó un contenedor PostgreSQL nuevo con almacenamiento tmpfs y credenciales aleatorias, puerto aleatorio ligado a loopback y esquemas de prueba aislados. El contenedor se detuvo al finalizar y su tmpfs se descartó; no se eliminaron volúmenes ni información de la instalación original. Los cuatro mocks de la suite fueron procesos Uvicorn separados en puertos locales temporales: **HTTP real, sin MockTransport ni sustituciones en el frontend**.
 

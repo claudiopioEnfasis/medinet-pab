@@ -5,7 +5,7 @@
     "note": "El resumen previo decía cero; la revisión final corrigió verificadores y evidencia."
   },
   "trivy_api": {
-    "image_id": "sha256:7a90de6dc00217940ca512cd3e89a5413c14f12f4be9dbe32735b5e685115554",
+    "image_id": "sha256:63eaf7980d09c5cdcd972841fdd1d708591e4d018dd780a9bbe77005d00300f2",
     "vulnerabilities": {}
   },
   "trivy_web": {
@@ -95,5 +95,6 @@
     "files_reviewed": 162,
     "private_files": 0,
     "private_key_blocks": 0
-  }
+  },
+  "worker_readiness": "Heartbeat health check passed with compose --wait"
 }

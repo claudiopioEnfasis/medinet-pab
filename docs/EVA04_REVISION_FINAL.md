@@ -72,3 +72,12 @@ Al comenzar esta revisión, el conector GitHub solo permitía lectura y gh auth 
 - [AWS: rol IAM y trust para VPC Flow Logs](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-iam-role.html).
 - [AWS: logs PostgreSQL, límites y costos de instrumentación](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.Concepts.PostgreSQL.html).
 - Código de reglas Checkov 3.4.6 instalado y usado por el workflow, contrastado con los atributos/relaciones del reporte original.
+
+
+## Primera publicación y corrección de compatibilidad Compose
+
+Implementación publicada en [`e5cdbeb`](https://github.com/claudiopioEnfasis/medinet-pab/commit/e5cdbebb2405b97bb605cb4161c9eb58bcf8aa4a). El [pipeline IaC](https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50395450693) terminó correctamente: 90 checks aprobados, el riesgo Flow Logs visible y seis omisiones revisadas. El [primer CI](https://github.com/claudiopioEnfasis/medinet-pab/actions/runs/50395450719) aprobó Pytest/PostgreSQL, Bandit, pip-audit, npm audit y Gitleaks, pero falló al iniciar Compose porque el worker no tenía health check y el runner lo exige con --wait. La versión local de Compose toleraba esa ausencia.
+
+Se agregó un latido real al finalizar cada ciclo del worker con acceso PostgreSQL. Su health check exige un latido reciente; no basta con que exista el proceso y no se retiró --wait. El TTL de 150 segundos contempla un lote máximo de 20 envíos con timeout de 5 segundos. Un AUD caído mantiene eventos pendientes; la salud del worker solo verifica progreso, no recepción en AUD. El arranque local con --wait y la salud real del worker volvieron a comprobarse.
+
+Las ejecuciones siguientes se verificarán por SHA; el resumen final descargado de GitHub se conserva además en reports/eva04/github-actions-final.json. La ejecución fallida se conserva como evidencia y no se presenta como aprobada. No se modificaron main, permisos AWS ni infraestructura.
